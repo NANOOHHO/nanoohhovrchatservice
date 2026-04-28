@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avatar Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --ink:#0a0a0c;
+  --paper:#f5f3ee;
+  --paper2:#ede9e1;
+  --paper3:#e2ddd3;
+  --gold:#b8860b;
+  --gold2:#d4a017;
+  --gold3:#f0c84a;
+  --sage:#4a6350;
+  --muted:#8a8478;
+  --muted2:#b5b0a6;
+  --border:#ccc8be;
+  --shadow:rgba(10,10,12,0.12);
+  --red:#c0392b;
+  --green:#2d7a4f;
+}
+/* Dark mode */
+body.dark{
+  --ink:#e8e8f0;
+  --paper:#0f0f13;
+  --paper2:#16161c;
+  --paper3:#1e1e26;
+  --border:#2a2a38;
+  --shadow:rgba(0,0,0,0.4);
+  --muted:#7878a0;
+  --muted2:#44445a;
+}
+body{background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:256px 256px;}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+  padding:.75rem 2rem;border-bottom:1px solid var(--border);background:rgba(245,243,238,.92);backdrop-filter:blur(12px);transition:background .3s;}
+body.dark nav{background:rgba(15,15,19,.92);}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;letter-spacing:-.5px;color:var(--ink);user-select:none;cursor:default;}
+.nav-logo span{color:var(--gold);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+#admin-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);display:none;margin-top:1px;}
+#admin-dot.show{display:block;}
+.dark-toggle{width:32px;height:32px;border:1px solid var(--border);border-radius:6px;background:transparent;
+  color:var(--muted);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.dark-toggle:hover{border-color:var(--gold);color:var(--gold);}
+
+/* Wishlist count badge */
+.wl-badge{display:none;position:fixed;bottom:1.5rem;right:1.5rem;z-index:150;
+  background:var(--ink);color:var(--paper);border-radius:50px;padding:10px 18px;
+  font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;
+  box-shadow:0 4px 20px var(--shadow);transition:all .2s;align-items:center;gap:8px;}
+.wl-badge:hover{background:var(--gold);color:var(--ink);}
+.wl-badge.show{display:flex;}
+
+/* Toast notifications */
+.toast{position:fixed;bottom:5rem;left:50%;transform:translateX(-50%) translateY(20px);z-index:500;
+  background:var(--ink);color:var(--paper);padding:10px 20px;border-radius:50px;font-size:13px;
+  opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* Price banner */
+.price-banner{position:fixed;top:53px;left:0;right:0;z-index:90;padding:.55rem 2rem;
+  background:var(--ink);color:var(--paper);display:flex;align-items:center;gap:1rem;font-size:13px;}
+.price-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);}
+.price-amount{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--gold3);margin-left:auto;}
+.price-items{display:flex;gap:6px;flex-wrap:wrap;overflow:hidden;max-height:22px;}
+.price-tag{font-size:11px;padding:2px 8px;border-radius:100px;background:rgba(255,255,255,.08);color:var(--muted2);}
+.price-discount{font-size:11px;color:var(--gold3);font-family:'DM Mono',monospace;text-decoration:line-through;opacity:.6;}
+
+/* Progress */
+.progress-bar{height:3px;background:var(--border);position:fixed;top:53px;left:0;right:0;z-index:95;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold3));transition:width .4s ease;}
+
+main{padding-top:115px;min-height:100vh;}
+.screen{display:none;animation:fadeUp .3s ease both;}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+
+/* Hero */
+.hero{padding:3.5rem 2rem 2rem;max-width:960px;margin:0 auto;text-align:center;}
+.hero-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(46px,8vw,78px);font-weight:300;line-height:1.05;letter-spacing:-1px;margin-bottom:1.25rem;}
+.hero-title em{font-style:italic;color:var(--gold);}
+.hero-sub{font-size:15px;color:var(--muted);max-width:480px;margin:0 auto 2rem;line-height:1.7;}
+.step-hint{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--muted2);margin-bottom:2rem;}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.start-btn{display:inline-block;padding:14px 40px;font-family:'Cormorant Garamond',serif;font-size:20px;
+  border:1px solid var(--ink);border-radius:6px;background:var(--ink);color:var(--paper);cursor:pointer;transition:all .2s;}
+.start-btn:hover{background:var(--gold);border-color:var(--gold);color:var(--ink);}
+.wl-btn-hero{display:inline-block;padding:14px 28px;font-family:'Cormorant Garamond',serif;font-size:18px;
+  border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;}
+.wl-btn-hero:hover{border-color:var(--gold);color:var(--gold);}
+
+/* Stats bar on hero */
+.hero-stats{display:flex;justify-content:center;gap:2rem;margin-top:2.5rem;flex-wrap:wrap;}
+.hero-stat{text-align:center;}
+.hero-stat-num{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--gold);}
+.hero-stat-label{font-size:11px;color:var(--muted2);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+
+/* Featured items section on home */
+.featured-section{max-width:960px;margin:3rem auto 0;padding:0 2rem 4rem;}
+.featured-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;margin-bottom:1.25rem;}
+.featured-title em{font-style:italic;color:var(--gold);}
+.featured-scroll{display:flex;gap:1rem;overflow-x:auto;padding-bottom:1rem;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.featured-scroll::-webkit-scrollbar{height:4px;}
+.featured-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* Step header */
+.step-header{padding:2.5rem 2rem 1.5rem;max-width:960px;margin:0 auto;}
+.step-header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;}
+.step-eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted2);margin-bottom:.5rem;}
+.step-title{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,5vw,48px);font-weight:300;line-height:1.1;letter-spacing:-.5px;}
+.step-title em{font-style:italic;color:var(--gold);}
+.step-sub{font-size:14px;color:var(--muted);margin-top:.5rem;}
+/* Search & filter bar */
+.filter-bar{display:flex;gap:8px;padding:.5rem 2rem 0;max-width:960px;margin:0 auto;flex-wrap:wrap;align-items:center;}
+.search-input{flex:1;min-width:160px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:13px;background:var(--paper2);color:var(--ink);outline:none;transition:border-color .15s;}
+.search-input:focus{border-color:var(--gold);}
+.sort-sel{padding:7px 10px;border:1px solid var(--border);border-radius:8px;
+  font-family:'DM Mono',monospace;font-size:11px;background:var(--paper2);color:var(--ink);outline:none;cursor:pointer;}
+.filter-count{font-size:12px;color:var(--muted2);font-family:'DM Mono',monospace;}
+
+.breadcrumb{padding:.5rem 2rem;max-width:960px;margin:0 auto;display:flex;gap:6px;font-size:12px;color:var(--muted2);flex-wrap:wrap;}
+.breadcrumb span{color:var(--ink);font-weight:500;}
+.bc-sep{color:var(--border)!important;font-weight:400!important;}
+
+/* Grid & Cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;padding:1rem 2rem 2rem;max-width:960px;margin:0 auto;}
+.grid.list-view{grid-template-columns:1fr;}
+.card{position:relative;border:1px solid var(--border);border-radius:10px;background:var(--paper2);cursor:pointer;
+  transition:all .2s;overflow:hidden;user-select:none;animation:cardIn .25s ease both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+.card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 28px var(--shadow);}
+.card.selected{border-color:var(--gold);background:#fdf8ec;box-shadow:0 0 0 2px var(--gold3),0 10px 28px var(--shadow);}
+body.dark .card.selected{background:#1e1a0a;}
+.card-img{width:100%;height:165px;object-fit:cover;display:block;background:var(--paper3);}
+.card-placeholder{width:100%;height:165px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--paper3) 0%,var(--paper2) 100%);font-size:42px;}
+.card-body{padding:.85rem 1rem;}
+.card-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;margin-bottom:2px;}
+.card-price{font-family:'DM Mono',monospace;font-size:12px;color:var(--gold);font-weight:500;}
+.card-price .orig-price{text-decoration:line-through;color:var(--muted2);margin-right:6px;}
+.card-desc{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;}
+.card-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
+.card-tag{font-size:10px;padding:2px 7px;border-radius:100px;background:var(--paper3);color:var(--muted);border:1px solid var(--border);}
+.card-check{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;
+  background:var(--gold);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;opacity:0;transition:opacity .15s;z-index:2;}
+.card.selected .card-check{opacity:1;}
+/* Wishlist heart on card */
+.card-heart{position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;
+  background:rgba(245,243,238,.88);border:none;display:flex;align-items:center;justify-content:center;
+  font-size:14px;cursor:pointer;opacity:0;transition:all .15s;z-index:3;}
+.card:hover .card-heart{opacity:1;}
+.card-heart.loved{opacity:1;background:var(--red);color:#fff;}
+/* Sale badge */
+.sale-badge{position:absolute;top:10px;left:10px;font-family:'DM Mono',monospace;font-size:9px;
+  letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:3px;background:var(--red);color:#fff;z-index:2;}
+/* New badge */
+.new-badge{position:absolute;top:10px;left:10px;font-family:'DM Mono',monospace;font-size:9px;
+  letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:3px;background:var(--sage);color:#fff;z-index:2;}
+/* List view card */
+.grid.list-view .card{display:flex;flex-direction:row;}
+.grid.list-view .card-img,.grid.list-view .card-placeholder{width:100px;height:80px;flex-shrink:0;}
+.grid.list-view .card-body{padding:.6rem 1rem;flex:1;display:flex;align-items:center;gap:1rem;}
+.grid.list-view .card-name{font-size:15px;margin:0;flex:1;}
+.grid.list-view .card-desc{display:none;}
+.grid.list-view .card-tags{display:none;}
+
+/* View toggle */
+.view-toggle{display:flex;gap:4px;margin-left:auto;}
+.vt-btn{width:30px;height:30px;border:1px solid var(--border);border-radius:6px;background:transparent;
+  color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .12s;}
+.vt-btn.active,.vt-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+/* Bottom nav */
+.bottom-nav{position:sticky;bottom:0;padding:.85rem 2rem;background:rgba(245,243,238,.96);
+  backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;z-index:80;}
+body.dark .bottom-nav{background:rgba(15,15,19,.96);}
+.btn-back{padding:10px 22px;font-family:'DM Sans',sans-serif;font-size:13px;border:1px solid var(--border);
+  border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;}
+.btn-back:hover{color:var(--ink);border-color:var(--ink);}
+.btn-next{padding:10px 28px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+  border:1px solid var(--ink);border-radius:6px;background:var(--ink);color:var(--paper);
+  cursor:pointer;transition:all .15s;margin-left:auto;}
+.btn-next:hover:not(:disabled){background:var(--gold);border-color:var(--gold);color:var(--ink);}
+.btn-next:disabled{opacity:.35;cursor:not-allowed;}
+.btn-skip{padding:10px 16px;font-family:'DM Sans',sans-serif;font-size:12px;border:1px dashed var(--border);
+  border-radius:6px;background:transparent;color:var(--muted2);cursor:pointer;transition:all .15s;}
+.btn-skip:hover{color:var(--muted);border-color:var(--muted);}
+.nav-note{font-size:12px;color:var(--muted2);}
+
+/* Summary */
+.summary-wrap{max-width:960px;margin:0 auto;padding:1rem 2rem 6rem;}
+.sum-group{margin-bottom:2rem;}
+.sum-group-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted2);padding-bottom:.5rem;border-bottom:1px solid var(--border);margin-bottom:.75rem;}
+.sum-item{display:flex;align-items:center;gap:10px;padding:.6rem 0;border-bottom:1px solid rgba(0,0,0,.04);}
+.sum-item-img{width:40px;height:40px;object-fit:cover;border-radius:6px;background:var(--paper3);flex-shrink:0;font-size:20px;display:flex;align-items:center;justify-content:center;}
+.sum-item-name{flex:1;font-size:14px;}
+.sum-item-price{font-family:'DM Mono',monospace;font-size:13px;color:var(--gold);}
+.sum-total{display:flex;align-items:baseline;justify-content:space-between;padding:1rem 0 0;border-top:2px solid var(--ink);margin-top:1rem;}
+.sum-total-label{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;}
+.sum-total-price{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:600;color:var(--gold);}
+.sum-discount-row{display:flex;justify-content:space-between;font-size:13px;color:var(--green);padding:.4rem 0;border-top:1px solid var(--border);margin-top:.5rem;}
+/* Coupon */
+.coupon-row{display:flex;gap:8px;margin-top:1.5rem;}
+.coupon-input{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:6px;
+  font-family:'DM Mono',monospace;font-size:13px;background:var(--paper2);color:var(--ink);outline:none;transition:border-color .15s;}
+.coupon-input:focus{border-color:var(--gold);}
+.coupon-btn{padding:10px 18px;border:1px solid var(--border);border-radius:6px;background:var(--paper3);
+  color:var(--ink);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.coupon-btn:hover{border-color:var(--gold);background:var(--gold);color:var(--ink);}
+.coupon-msg{font-size:12px;margin-top:6px;min-height:18px;}
+/* Share & copy buttons on summary */
+.sum-actions{display:flex;gap:10px;margin-top:1.5rem;flex-wrap:wrap;}
+.sum-action-btn{flex:1;min-width:130px;padding:11px;border:1px solid var(--border);border-radius:8px;
+  background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .15s;text-align:center;}
+.sum-action-btn:hover{border-color:var(--gold);color:var(--gold);}
+.contact-btn{display:block;width:100%;padding:16px;font-family:'Cormorant Garamond',serif;font-size:20px;
+  border:1px solid var(--gold);border-radius:8px;background:var(--ink);color:var(--gold3);
+  cursor:pointer;text-align:center;transition:all .2s;margin-top:1.5rem;text-decoration:none;}
+.contact-btn:hover{background:var(--gold);color:var(--ink);}
+
+/* Wishlist screen */
+.wl-wrap{max-width:960px;margin:0 auto;padding:2.5rem 2rem 6rem;}
+.wl-empty{text-align:center;padding:4rem 2rem;color:var(--muted);font-size:15px;}
+.wl-empty-icon{font-size:48px;margin-bottom:1rem;}
+
+/* Item detail modal */
+.detail-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(10,10,12,.7);backdrop-filter:blur(6px);align-items:center;justify-content:center;}
+.detail-overlay.open{display:flex;}
+.detail-modal{background:var(--paper);border:1px solid var(--border);border-radius:14px;width:min(560px,95vw);
+  max-height:88vh;overflow-y:auto;box-shadow:0 28px 80px var(--shadow);}
+.detail-img{width:100%;height:220px;object-fit:cover;border-radius:14px 14px 0 0;}
+.detail-placeholder{width:100%;height:220px;display:flex;align-items:center;justify-content:center;
+  font-size:64px;background:linear-gradient(135deg,var(--paper3),var(--paper2));border-radius:14px 14px 0 0;}
+.detail-body{padding:1.5rem;}
+.detail-name{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;margin-bottom:4px;}
+.detail-price{font-family:'DM Mono',monospace;font-size:16px;color:var(--gold);margin-bottom:1rem;}
+.detail-desc{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:1rem;}
+.detail-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem;}
+.detail-tag{font-size:11px;padding:3px 10px;border-radius:100px;background:var(--paper3);color:var(--muted);border:1px solid var(--border);}
+.detail-actions{display:flex;gap:10px;}
+.detail-select-btn{flex:1;padding:12px;font-family:'Cormorant Garamond',serif;font-size:18px;
+  border:1px solid var(--ink);border-radius:8px;background:var(--ink);color:var(--paper);cursor:pointer;transition:all .2s;}
+.detail-select-btn:hover{background:var(--gold);border-color:var(--gold);color:var(--ink);}
+.detail-select-btn.selected-state{background:var(--gold);border-color:var(--gold);color:var(--ink);}
+.detail-wl-btn{width:46px;height:46px;border:1px solid var(--border);border-radius:8px;background:transparent;
+  font-size:20px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.detail-wl-btn:hover,.detail-wl-btn.loved{border-color:var(--red);color:var(--red);}
+.detail-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border:none;border-radius:50%;
+  background:rgba(245,243,238,.88);color:var(--ink);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.detail-modal-wrap{position:relative;}
+
+/* Admin */
+.admin-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(10,10,12,.6);backdrop-filter:blur(4px);align-items:center;justify-content:center;}
+.admin-overlay.open{display:flex;}
+.admin-modal{background:var(--paper);border:1px solid var(--border);border-radius:12px;width:min(640px,95vw);
+  max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.25);}
+.modal-head{padding:1.1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;}
+.modal-close{width:32px;height:32px;border:1px solid var(--border);border-radius:6px;background:transparent;
+  color:var(--muted);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.modal-close:hover{border-color:var(--ink);color:var(--ink);}
+.modal-body{overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1rem;}
+
+.login-form{display:flex;flex-direction:column;gap:12px;}
+.login-form input{padding:10px 14px;border:1px solid var(--border);border-radius:6px;
+  font-family:'DM Mono',monospace;font-size:13px;background:var(--paper2);color:var(--ink);outline:none;transition:border-color .15s;}
+.login-form input:focus{border-color:var(--gold);}
+.btn-login{padding:11px;border:none;border-radius:6px;background:var(--ink);color:var(--paper);
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;}
+.btn-login:hover{background:var(--gold);color:var(--ink);}
+.login-err{font-size:12px;color:var(--red);min-height:16px;}
+
+.admin-tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:1rem;flex-wrap:wrap;}
+.admin-tab{padding:7px 14px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;
+  border:none;background:none;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .12s;}
+.admin-tab.active{color:var(--ink);border-bottom-color:var(--gold);}
+.admin-section{display:none;}
+.admin-section.active{display:block;}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:11px;color:var(--muted);letter-spacing:.5px;}
+.field input,.field select,.field textarea{padding:8px 12px;border:1px solid var(--border);border-radius:6px;
+  font-family:'DM Sans',sans-serif;font-size:13px;background:var(--paper2);color:var(--ink);outline:none;transition:border-color .15s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);}
+.field.full{grid-column:1/-1;}
+.btn-add{padding:10px;border:1px solid var(--gold);border-radius:6px;background:transparent;color:var(--gold);
+  font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;width:100%;}
+.btn-add:hover{background:var(--gold);color:var(--ink);}
+.mini-label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin:.75rem 0 .4rem;}
+.divider{height:1px;background:var(--border);margin:.75rem 0;}
+
+.item-list,.step-list,.coupon-list{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;}
+.list-row{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--paper2);font-size:13px;}
+.row-name{flex:1;font-weight:500;}
+.row-sub{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;}
+.row-price{font-family:'DM Mono',monospace;font-size:12px;color:var(--gold);}
+.btn-del{width:26px;height:26px;border:1px solid transparent;border-radius:4px;background:transparent;
+  color:var(--muted2);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .12s;}
+.btn-del:hover{border-color:var(--red);color:var(--red);}
+.btn-edit{width:26px;height:26px;border:1px solid transparent;border-radius:4px;background:transparent;
+  color:var(--muted2);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .12s;}
+.btn-edit:hover{border-color:var(--gold);color:var(--gold);}
+.edit-mode-bar{display:none;align-items:center;gap:8px;padding:8px 12px;background:#fdf8ec;border:1px solid var(--gold);border-radius:8px;margin-bottom:10px;font-size:12px;color:var(--gold);}
+.edit-mode-bar.show{display:flex;}
+.btn-cancel-edit{padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;margin-left:auto;transition:all .12s;}
+.btn-cancel-edit:hover{border-color:var(--ink);color:var(--ink);}
+
+/* Bases picker */
+.bases-picker{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.base-chip{padding:4px 12px;font-family:'DM Mono',monospace;font-size:11px;border:1px solid var(--border);
+  border-radius:100px;background:transparent;color:var(--muted);cursor:pointer;transition:all .12s;user-select:none;}
+.base-chip:hover{border-color:var(--gold);color:var(--gold);}
+.base-chip.on{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:500;}
+.compat-note{font-size:11px;color:var(--muted2);margin-top:4px;}
+
+/* Tags input */
+.tags-input-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--paper2);min-height:38px;cursor:text;}
+.tags-input-wrap:focus-within{border-color:var(--gold);}
+.tag-pill{display:flex;align-items:center;gap:4px;padding:2px 8px;background:var(--paper3);border:1px solid var(--border);border-radius:100px;font-size:11px;color:var(--muted);}
+.tag-pill button{background:none;border:none;cursor:pointer;color:var(--muted2);font-size:12px;line-height:1;padding:0 1px;}
+.tag-pill button:hover{color:var(--red);}
+.tags-input{border:none;background:transparent;outline:none;font-size:12px;color:var(--ink);min-width:80px;font-family:'DM Sans',sans-serif;}
+
+/* Stats in admin */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem;}
+.stat-box{padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--paper2);text-align:center;}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--gold);}
+.stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+
+@media(max-width:600px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding:.75rem 1rem;}
+  .step-header,.summary-wrap,.breadcrumb,.bottom-nav,.price-banner,.filter-bar,.wl-wrap,.featured-section{padding-left:1rem;padding-right:1rem;}
+  .form-row{grid-template-columns:1fr;}
+  .field.full{grid-column:1;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" id="nav-logo">&#10022; <span id="studio-label">Avatar</span> Studio</div>
+  <div class="nav-right">
+    <button class="dark-toggle" id="dark-toggle" title="Toggle dark mode">&#9790;</button>
+    <div id="admin-dot"></div>
+  </div>
+</nav>
+
+<div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+<div class="price-banner" id="price-banner" style="display:none;">
+  <div style="min-width:0;flex:1;">
+    <div class="price-label">Estimated Total</div>
+    <div class="price-items" id="price-items"></div>
+  </div>
+  <div style="text-align:right;flex-shrink:0;">
+    <div class="price-discount" id="price-discount" style="display:none;"></div>
+    <div class="price-amount" id="price-amount">&#165;0</div>
+  </div>
+</div>
+
+<main>
+  <!-- Home -->
+  <div class="screen active" id="screen-home">
+    <div class="hero">
+      <div class="hero-eyebrow">&#10022; Custom VRChat Avatars</div>
+      <h1 class="hero-title">Design your<br><em>perfect avatar</em></h1>
+      <p class="hero-sub" id="hero-desc">Browse bases, hair styles, and outfits. Build your commission step by step and get an instant price estimate.</p>
+      <div class="step-hint" id="flow-hint">SELECT BASE &#8594; SUMMARY</div>
+      <div class="hero-actions">
+        <button class="start-btn" id="btn-start">Start Building &#8594;</button>
+        <button class="wl-btn-hero" id="btn-open-wl">&#9825; Wishlist</button>
+      </div>
+      <div class="hero-stats" id="hero-stats"></div>
+    </div>
+    <div class="featured-section" id="featured-section" style="display:none;">
+      <h2 class="featured-title">Featured <em>items</em></h2>
+      <div class="featured-scroll" id="featured-scroll"></div>
+    </div>
+  </div>
+
+  <!-- Step -->
+  <div class="screen" id="screen-step">
+    <div class="step-header">
+      <div class="step-header-row">
+        <div>
+          <div class="step-eyebrow" id="step-eyebrow">Step 1</div>
+          <h2 class="step-title" id="step-title">Choose your <em>base</em></h2>
+          <p class="step-sub" id="step-sub"></p>
+        </div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <input class="search-input" id="search-input" placeholder="Search items..." autocomplete="off">
+      <select class="sort-sel" id="sort-sel">
+        <option value="default">Default order</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="name">Name A&#8211;Z</option>
+      </select>
+      <span class="filter-count" id="filter-count"></span>
+      <div class="view-toggle">
+        <button class="vt-btn active" id="vt-grid" title="Grid view">&#9783;</button>
+        <button class="vt-btn" id="vt-list" title="List view">&#9776;</button>
+      </div>
+    </div>
+    <div class="breadcrumb" id="breadcrumb"></div>
+    <div class="grid" id="cards-grid"></div>
+    <div class="bottom-nav">
+      <button class="btn-back" id="btn-back">&#8592; Back</button>
+      <span class="nav-note" id="nav-note"></span>
+      <button class="btn-skip" id="btn-skip">Skip</button>
+      <button class="btn-next" id="btn-next">Next &#8594;</button>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="screen" id="screen-summary">
+    <div class="step-header">
+      <div class="step-eyebrow">Final Step</div>
+      <h2 class="step-title">Your <em>selection</em></h2>
+      <p class="step-sub">Review your choices and estimated total.</p>
+    </div>
+    <div class="summary-wrap" id="summary-body"></div>
+    <div class="bottom-nav">
+      <button class="btn-back" id="btn-sum-back">&#8592; Back</button>
+      <button class="btn-next" id="btn-restart">Start Over</button>
+    </div>
+  </div>
+
+  <!-- Wishlist -->
+  <div class="screen" id="screen-wishlist">
+    <div class="step-header">
+      <div class="step-eyebrow">Saved Items</div>
+      <h2 class="step-title">Your <em>wishlist</em></h2>
+      <p class="step-sub">Items you&#8217;ve saved for later.</p>
+    </div>
+    <div class="wl-wrap" id="wl-body"></div>
+    <div class="bottom-nav">
+      <button class="btn-back" id="btn-wl-back">&#8592; Back</button>
+      <button class="btn-next" id="btn-wl-start">Build from Wishlist &#8594;</button>
+    </div>
+  </div>
+</main>
+
+<!-- Wishlist floating badge -->
+<div class="wl-badge" id="wl-badge">&#9825; <span id="wl-count">0</span> saved</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Item detail modal -->
+<div class="detail-overlay" id="detail-overlay">
+  <div class="detail-modal-wrap">
+    <div class="detail-modal" id="detail-modal"></div>
+    <button class="detail-close" id="detail-close">&#10005;</button>
+  </div>
+</div>
+
+<!-- Admin modal -->
+<div class="admin-overlay" id="admin-overlay">
+  <div class="admin-modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-title">&#10022;</div>
+      <button class="modal-close" id="btn-close-admin">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div id="login-section">
+        <div class="login-form">
+          <input type="password" id="admin-pw" placeholder="Password">
+          <div class="login-err" id="login-err"></div>
+          <button class="btn-login" id="btn-login">Enter</button>
+        </div>
+      </div>
+      <div id="admin-panel" style="display:none;">
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-tab="items">Items</button>
+          <button class="admin-tab" data-tab="steps">Steps</button>
+          <button class="admin-tab" data-tab="coupons">Coupons</button>
+          <button class="admin-tab" data-tab="settings">Settings</button>
+          <button class="admin-tab" data-tab="stats">Stats</button>
+        </div>
+
+        <!-- Items tab -->
+        <div class="admin-section active" id="atab-items">
+          <div class="form-row">
+            <div class="field"><label>Name</label><input type="text" id="f-name" placeholder="e.g. Midnight Base"></div>
+            <div class="field"><label>Step</label><select id="f-step"></select></div>
+            <div class="field"><label>Price</label><input type="number" id="f-price" placeholder="5000" min="0"></div>
+            <div class="field"><label>Sale Price (optional)</label><input type="number" id="f-sale" placeholder="Leave blank = no sale" min="0"></div>
+            <div class="field"><label>Emoji icon</label><input type="text" id="f-emoji" placeholder="&#x1F431;" maxlength="4"></div>
+            <div class="field"><label>Badge</label>
+              <select id="f-badge">
+                <option value="">None</option>
+                <option value="new">New</option>
+                <option value="sale">Sale</option>
+              </select>
+            </div>
+            <div class="field full"><label>Description (optional)</label><input type="text" id="f-desc" placeholder="Short description"></div>
+            <div class="field full"><label>Image URL (optional)</label><input type="text" id="f-img" placeholder="https://..."></div>
+            <div class="field full"><label>Tags (press Enter to add)</label>
+              <div class="tags-input-wrap" id="tags-wrap">
+                <input class="tags-input" id="f-tags-input" placeholder="e.g. fantasy, dark...">
+              </div>
+            </div>
+            <div class="field full" id="f-bases-field">
+              <label>Compatible Bases <span style="font-weight:400;color:var(--muted2)">(leave all unselected = works with any base)</span></label>
+              <div class="bases-picker" id="f-bases"></div>
+            </div>
+          </div>
+          <div class="edit-mode-bar" id="edit-mode-bar">
+            <span>&#9998; Editing &#8212; make changes above, then save</span>
+            <button class="btn-cancel-edit" id="btn-cancel-edit">Cancel</button>
+          </div>
+          <button class="btn-add" id="btn-add-item">+ Add Item</button>
+          <div class="mini-label">Current Items</div>
+          <div class="item-list" id="item-list"></div>
+        </div>
+
+        <!-- Steps tab -->
+        <div class="admin-section" id="atab-steps">
+          <div class="form-row">
+            <div class="field"><label>Step name</label><input type="text" id="sf-name" placeholder="e.g. Accessories"></div>
+            <div class="field"><label>Subtitle</label><input type="text" id="sf-sub" placeholder="Pick your accessories"></div>
+            <div class="field full" style="flex-direction:row;align-items:center;gap:10px;padding-top:4px;">
+              <input type="checkbox" id="sf-multi" style="width:16px;height:16px;cursor:pointer;">
+              <label for="sf-multi" style="font-size:13px;color:var(--ink);cursor:pointer;">Allow multi-select</label>
+            </div>
+            <div class="field full" style="flex-direction:row;align-items:center;gap:10px;">
+              <input type="checkbox" id="sf-optional" style="width:16px;height:16px;cursor:pointer;">
+              <label for="sf-optional" style="font-size:13px;color:var(--ink);cursor:pointer;">Optional step (can skip)</label>
+            </div>
+          </div>
+          <button class="btn-add" id="btn-add-step">+ Add Step</button>
+          <div class="mini-label">Steps (drag to reorder soon)</div>
+          <div class="step-list" id="step-list"></div>
+        </div>
+
+        <!-- Coupons tab -->
+        <div class="admin-section" id="atab-coupons">
+          <div class="form-row">
+            <div class="field"><label>Coupon Code</label><input type="text" id="cp-code" placeholder="e.g. SUMMER20" style="text-transform:uppercase;"></div>
+            <div class="field"><label>Discount Type</label>
+              <select id="cp-type">
+                <option value="percent">Percent off (%)</option>
+                <option value="fixed">Fixed amount off</option>
+              </select>
+            </div>
+            <div class="field"><label>Discount Value</label><input type="number" id="cp-value" placeholder="e.g. 20" min="0"></div>
+            <div class="field"><label>Expires (optional)</label><input type="date" id="cp-expires"></div>
+          </div>
+          <button class="btn-add" id="btn-add-coupon">+ Add Coupon</button>
+          <div class="mini-label">Active Coupons</div>
+          <div class="coupon-list" id="coupon-list"></div>
+        </div>
+
+        <!-- Settings tab -->
+        <div class="admin-section" id="atab-settings">
+          <div class="form-row">
+            <div class="field"><label>Studio Name</label><input type="text" id="set-name" placeholder="Avatar Studio"></div>
+            <div class="field"><label>Currency Symbol</label><input type="text" id="set-currency" placeholder="&#165;" maxlength="3"></div>
+            <div class="field full"><label>Hero Description</label><input type="text" id="set-desc" placeholder="Your studio tagline..."></div>
+            <div class="field full"><label>Contact Link</label><input type="text" id="set-contact" placeholder="https://twitter.com/..."></div>
+            <div class="field full"><label>New Password</label><input type="password" id="set-pw" placeholder="Leave blank to keep current"></div>
+          </div>
+          <button class="btn-add" id="btn-save-settings">Save Settings</button>
+          <p id="settings-msg" style="font-size:12px;color:var(--sage);margin-top:8px;min-height:18px;"></p>
+          <div class="divider"></div>
+          <div class="mini-label">Backup &amp; Restore</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-add" id="btn-export" style="border-color:var(--sage);color:var(--sage);">&#11015; Export JSON</button>
+            <button class="btn-add" id="btn-import" style="border-color:var(--muted);color:var(--muted);">&#11014; Import JSON</button>
+          </div>
+          <div class="divider"></div>
+          <div class="mini-label">Download with your data baked in</div>
+          <button class="btn-add" id="btn-bake" style="border-color:var(--gold);color:var(--gold);">&#11088; Download Ready-to-Use File</button>
+          <p style="font-size:11px;color:var(--muted2);margin-top:8px;line-height:1.7;">Downloads the HTML file with your current items, steps, password and settings already built in. Open it on any device with no setup needed.</p>
+        </div>
+
+        <!-- Stats tab -->
+        <div class="admin-section" id="atab-stats">
+          <div class="stats-grid" id="stats-grid"></div>
+          <div class="mini-label">Most Popular Items</div>
+          <div id="stats-popular"></div>
+          <div class="mini-label" style="margin-top:1rem;">Coupon Usage</div>
+          <div id="stats-coupons"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<input type="file" id="json-input" accept=".json" style="display:none;">
+
+<script>
+var DEFAULT_DATA = {
+  password: 'admin123',
+  studioName: 'Avatar Studio',
+  contactLink: '',
+  heroDesc: 'Browse bases, hair styles, and outfits. Build your commission step by step.',
+  currency: '\u00a5',
+  steps: [
+    { id:'s1', name:'Base Avatar', sub:'Choose your foundation', multi:false, optional:false },
+    { id:'s2', name:'Hair Style',  sub:'Pick your hair',         multi:true,  optional:true  },
+    { id:'s3', name:'Outfit',      sub:'Choose your outfit',     multi:true,  optional:true  }
+  ],
+  items: [
+    { id:'i1',  step:'s1', name:'Kitsune Base',  price:8000, salePrice:null, emoji:'\u{1F98A}', desc:'Fluffy fox-spirit base',     img:'', tags:['fox','popular'], bases:[], badge:'' },
+    { id:'i2',  step:'s1', name:'Neko Base',      price:7500, salePrice:null, emoji:'\u{1F431}', desc:'Classic cat girl base',      img:'', tags:['cat'],           bases:[], badge:'new' },
+    { id:'i3',  step:'s1', name:'Fae Base',       price:9000, salePrice:null, emoji:'\u{1F9DA}', desc:'Ethereal fairy base',        img:'', tags:['fairy','rare'],   bases:[], badge:'' },
+    { id:'i4',  step:'s2', name:'Short Bob',      price:1500, salePrice:null, emoji:'\u2702\uFE0F', desc:'Clean shoulder-length bob', img:'', tags:['short'],        bases:[], badge:'' },
+    { id:'i5',  step:'s2', name:'Long Wavy',      price:2000, salePrice:null, emoji:'\u{1F30A}', desc:'Flowing wavy hair',          img:'', tags:['long'],          bases:[], badge:'' },
+    { id:'i6',  step:'s2', name:'Twin Tails',     price:2200, salePrice:null, emoji:'\u{1F380}', desc:'Classic twin tails',         img:'', tags:['cute','popular'],bases:[], badge:'' },
+    { id:'i7',  step:'s2', name:'Ponytail',       price:1800, salePrice:null, emoji:'\u{1F38B}', desc:'High elegant ponytail',      img:'', tags:['elegant'],       bases:[], badge:'' },
+    { id:'i8',  step:'s3', name:'Casual Fit',     price:3000, salePrice:null, emoji:'\u{1F455}', desc:'Everyday casual look',       img:'', tags:['casual'],        bases:[], badge:'' },
+    { id:'i9',  step:'s3', name:'Fantasy Armor',  price:5500, salePrice:4500, emoji:'\u2694\uFE0F', desc:'Detailed fantasy armor', img:'', tags:['fantasy','epic'], bases:[], badge:'sale' },
+    { id:'i10', step:'s3', name:'Gothic Lolita',  price:4800, salePrice:null, emoji:'\u{1F339}', desc:'Dark romantic lolita dress', img:'', tags:['gothic','dark'],  bases:[], badge:'' },
+    { id:'i11', step:'s3', name:'Maid Outfit',    price:3800, salePrice:null, emoji:'\u{1F370}', desc:'Classic maid uniform',       img:'', tags:['cute'],          bases:[], badge:'' }
+  ],
+  coupons: [
+    { code:'WELCOME10', type:'percent', value:10, expires:'', uses:0 }
+  ],
+  featuredIds: ['i1','i9','i6'],
+  viewCount: 0,
+  itemViews: {}
+};
+
+// ── State ─────────────────────────────────────────────────────────────────────
+var data = JSON.parse(localStorage.getItem('avatarStudio') || 'null') || JSON.parse(JSON.stringify(DEFAULT_DATA));
+// migrate old data missing new fields
+if (!data.coupons) data.coupons = [];
+if (!data.featuredIds) data.featuredIds = [];
+if (!data.itemViews) data.itemViews = {};
+if (!data.heroDesc) data.heroDesc = DEFAULT_DATA.heroDesc;
+data.items.forEach(function(i){ if(!i.tags) i.tags=[]; if(!i.bases) i.bases=[]; if(i.salePrice===undefined) i.salePrice=null; if(!i.badge) i.badge=''; });
+data.steps.forEach(function(s){ if(s.optional===undefined) s.optional=false; });
+
+var isAdmin = false;
+var currentStepIdx = 0;
+var selections = {};
+var currentScreen = 'home';
+var wishlist = JSON.parse(localStorage.getItem('avatarWishlist') || '[]');
+var appliedCoupon = null;
+var formTags = [];
+var formSelectedBases = [];
+var editingItemId = null;
+var listViewMode = false;
+var searchQuery = '';
+var sortMode = 'default';
+
+function save() { localStorage.setItem('avatarStudio', JSON.stringify(data)); }
+function saveWl() { localStorage.setItem('avatarWishlist', JSON.stringify(wishlist)); }
+function uid() { return 'x' + Math.random().toString(36).slice(2,9); }
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+var toastTimer;
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+
+// ── Dark mode ─────────────────────────────────────────────────────────────────
+if (localStorage.getItem('avatarDark') === '1') document.body.classList.add('dark');
+document.getElementById('dark-toggle').addEventListener('click', function(){
+  document.body.classList.toggle('dark');
+  localStorage.setItem('avatarDark', document.body.classList.contains('dark') ? '1' : '0');
+});
+
+// ── Wishlist ──────────────────────────────────────────────────────────────────
+function updateWlBadge() {
+  var badge = document.getElementById('wl-badge');
+  document.getElementById('wl-count').textContent = wishlist.length;
+  badge.classList.toggle('show', wishlist.length > 0 && currentScreen !== 'wishlist');
+}
+
+function toggleWishlist(itemId, btn) {
+  var idx = wishlist.indexOf(itemId);
+  if (idx >= 0) {
+    wishlist.splice(idx, 1);
+    if (btn) { btn.classList.remove('loved'); btn.textContent = '\u2661'; }
+    showToast('Removed from wishlist');
+  } else {
+    wishlist.push(itemId);
+    if (btn) { btn.classList.add('loved'); btn.textContent = '\u2665'; }
+    showToast('Added to wishlist \u2665');
+  }
+  saveWl();
+  updateWlBadge();
+  // update all heart buttons for this item
+  document.querySelectorAll('[data-heart="'+itemId+'"]').forEach(function(b){
+    b.classList.toggle('loved', wishlist.indexOf(itemId)>=0);
+    b.textContent = wishlist.indexOf(itemId)>=0 ? '\u2665' : '\u2661';
+  });
+}
+
+document.getElementById('wl-badge').addEventListener('click', function(){ showScreen('wishlist'); renderWishlist(); });
+document.getElementById('btn-open-wl').addEventListener('click', function(){ showScreen('wishlist'); renderWishlist(); });
+document.getElementById('btn-wl-back').addEventListener('click', function(){ showScreen('home'); });
+
+function renderWishlist() {
+  var body = document.getElementById('wl-body');
+  if (!wishlist.length) {
+    body.innerHTML = '<div class="wl-empty"><div class="wl-empty-icon">\u2661</div><p>No saved items yet.<br>Click the heart on any item to save it here.</p></div>';
+    return;
+  }
+  var html = '<div class="grid" style="padding:0 0 2rem;">';
+  wishlist.forEach(function(id){
+    var item = data.items.find(function(i){ return i.id===id; });
+    if (!item) return;
+    var step = data.steps.find(function(s){ return s.id===item.step; });
+    html += buildCardHTML(item, false, true);
+  });
+  html += '</div>';
+  body.innerHTML = html;
+  wireCardEvents(body, null);
+}
+
+document.getElementById('btn-wl-start').addEventListener('click', function(){
+  // Pre-select wishlist items that are in step 0 (bases)
+  var baseStep = data.steps[0];
+  if (baseStep) {
+    var baseWl = wishlist.filter(function(id){
+      return data.items.some(function(i){ return i.id===id && i.step===baseStep.id; });
+    });
+    if (baseWl.length) { selections[baseStep.id] = [baseWl[0]]; }
+  }
+  startFlow();
+});
+
+// ── Price helpers ─────────────────────────────────────────────────────────────
+function effectivePrice(item) {
+  return (item.salePrice !== null && item.salePrice !== undefined && item.salePrice < item.price) ? item.salePrice : item.price;
+}
+
+function totalPrice() {
+  var t = 0;
+  Object.keys(selections).forEach(function(sid){
+    (selections[sid]||[]).forEach(function(id){
+      var item = data.items.find(function(i){ return i.id===id; });
+      if (item) t += effectivePrice(item);
+    });
+  });
+  return t;
+}
+
+function discountedTotal() {
+  var t = totalPrice();
+  if (!appliedCoupon) return t;
+  if (appliedCoupon.type === 'percent') return Math.round(t * (1 - appliedCoupon.value/100));
+  return Math.max(0, t - appliedCoupon.value);
+}
+
+function selectedNames() {
+  var names = [];
+  data.steps.forEach(function(step){
+    (selections[step.id]||[]).forEach(function(id){
+      var item = data.items.find(function(i){ return i.id===id; });
+      if (item) names.push(item.name);
+    });
+  });
+  return names;
+}
+
+// ── Banner ────────────────────────────────────────────────────────────────────
+function updateBanner() {
+  var banner = document.getElementById('price-banner');
+  if (currentScreen === 'home' || currentScreen === 'wishlist') { banner.style.display='none'; return; }
+  banner.style.display = 'flex';
+  var raw = totalPrice();
+  var final = discountedTotal();
+  document.getElementById('price-amount').textContent = data.currency + final.toLocaleString();
+  var discEl = document.getElementById('price-discount');
+  if (appliedCoupon && final < raw) {
+    discEl.style.display = 'block';
+    discEl.textContent = data.currency + raw.toLocaleString();
+  } else { discEl.style.display = 'none'; }
+  document.getElementById('price-items').innerHTML = selectedNames().map(function(n){
+    return '<span class="price-tag">'+n+'</span>';
+  }).join('');
+  var total = data.steps.length + 1;
+  document.getElementById('progress-fill').style.width = ((currentStepIdx+1)/total*100).toFixed(1)+'%';
+}
+
+function updateFlowHint() {
+  var names = data.steps.map(function(s){ return s.name.toUpperCase(); });
+  names.push('SUMMARY');
+  document.getElementById('flow-hint').textContent = names.join(' \u2192 ');
+}
+
+function updateHeroStats() {
+  var statsEl = document.getElementById('hero-stats');
+  var totalItems = data.items.length;
+  var totalBases = data.items.filter(function(i){ return i.step === (data.steps[0]||{}).id; }).length;
+  statsEl.innerHTML =
+    '<div class="hero-stat"><div class="hero-stat-num">'+totalBases+'</div><div class="hero-stat-label">Base Avatars</div></div>' +
+    '<div class="hero-stat"><div class="hero-stat-num">'+totalItems+'</div><div class="hero-stat-label">Total Items</div></div>' +
+    '<div class="hero-stat"><div class="hero-stat-num">'+data.steps.length+'</div><div class="hero-stat-label">Steps</div></div>';
+}
+
+// ── Featured items on home ────────────────────────────────────────────────────
+function renderFeatured() {
+  var section = document.getElementById('featured-section');
+  var scroll = document.getElementById('featured-scroll');
+  var ids = data.featuredIds || [];
+  var items = ids.map(function(id){ return data.items.find(function(i){ return i.id===id; }); }).filter(Boolean);
+  if (!items.length) { section.style.display='none'; return; }
+  section.style.display = 'block';
+  scroll.innerHTML = items.map(function(item){
+    var price = effectivePrice(item);
+    var hasDiscount = item.salePrice !== null && item.salePrice < item.price;
+    return '<div class="card" style="min-width:180px;flex-shrink:0;" data-item-id="'+item.id+'">'
+      + '<div class="card-placeholder" style="height:130px;font-size:36px;">'+( item.emoji||'\u2726')+'</div>'
+      + '<div class="card-body">'
+      +   '<div class="card-name">'+item.name+'</div>'
+      +   '<div class="card-price">'+(hasDiscount?'<span class="orig-price">'+data.currency+item.price.toLocaleString()+'</span>':'')+data.currency+price.toLocaleString()+'</div>'
+      + '</div></div>';
+  }).join('');
+  scroll.querySelectorAll('.card').forEach(function(card){
+    card.addEventListener('click', function(){
+      var id = card.dataset.itemId;
+      var item = data.items.find(function(i){ return i.id===id; });
+      if (item) openDetail(item, null, null);
+    });
+  });
+}
+
+// ── Screen management ─────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById('screen-'+id).classList.add('active');
+  currentScreen = id;
+  window.scrollTo(0,0);
+  updateBanner();
+  updateWlBadge();
+}
+
+// ── Customer flow ─────────────────────────────────────────────────────────────
+function startFlow() {
+  if (!Object.keys(selections).length) selections = {};
+  currentStepIdx = 0;
+  appliedCoupon = null;
+  renderStep();
+  showScreen('step');
+  data.viewCount = (data.viewCount||0) + 1;
+  save();
+}
+
+function resetFlow() {
+  selections = {};
+  appliedCoupon = null;
+  currentStepIdx = 0;
+  document.getElementById('progress-fill').style.width = '0%';
+  showScreen('home');
+}
+
+function renderStep() {
+  var step = data.steps[currentStepIdx];
+  if (!step) { renderSummary(); showScreen('summary'); return; }
+
+  document.getElementById('step-eyebrow').textContent = 'Step '+(currentStepIdx+1)+' of '+data.steps.length;
+  document.getElementById('step-title').innerHTML = step.name+' &mdash; <em>'+step.sub+'</em>';
+  document.getElementById('step-sub').textContent = step.multi ? 'You can pick more than one.' : 'Pick one to continue.';
+
+  // Breadcrumb
+  var bc = '';
+  for (var i=0; i<currentStepIdx; i++) {
+    var s = data.steps[i];
+    var ids = selections[s.id]||[];
+    var names = ids.map(function(id){ var it=data.items.find(function(x){return x.id===id;}); return it?it.name:''; }).filter(Boolean);
+    bc += '<span>'+(names.join(', ')||'&mdash;')+'</span><span class="bc-sep"> &rsaquo; </span>';
+  }
+  bc += '<span style="color:var(--gold)">'+step.name+'</span>';
+  document.getElementById('breadcrumb').innerHTML = bc;
+
+  document.getElementById('btn-skip').style.display = step.optional ? 'inline-block' : 'none';
+  document.getElementById('btn-back').style.display = currentStepIdx===0 ? 'none' : 'inline-block';
+  document.getElementById('nav-note').textContent = step.multi ? 'Multi-select \u2014 pick as many as you like' : 'Select one to continue';
+  document.getElementById('search-input').value = '';
+  document.getElementById('sort-sel').value = 'default';
+  searchQuery = ''; sortMode = 'default';
+
+  renderCards(step);
+  updateNextBtn(step);
+  updateBanner();
+}
+
+function getFilteredItems(step) {
+  var baseStep = data.steps[0];
+  var selectedBaseIds = baseStep ? (selections[baseStep.id]||[]) : [];
+
+  var items = data.items.filter(function(i){
+    if (i.step !== step.id) return false;
+    if (!i.bases || i.bases.length===0) return true;
+    if (currentStepIdx===0) return true;
+    if (!selectedBaseIds.length) return true;
+    return selectedBaseIds.some(function(bid){ return i.bases.indexOf(bid)>=0; });
+  });
+
+  // Search filter
+  if (searchQuery) {
+    var q = searchQuery.toLowerCase();
+    items = items.filter(function(i){
+      return i.name.toLowerCase().indexOf(q)>=0 || (i.desc||'').toLowerCase().indexOf(q)>=0 || (i.tags||[]).some(function(t){ return t.toLowerCase().indexOf(q)>=0; });
+    });
+  }
+
+  // Sort
+  if (sortMode==='price-asc') items.sort(function(a,b){ return effectivePrice(a)-effectivePrice(b); });
+  else if (sortMode==='price-desc') items.sort(function(a,b){ return effectivePrice(b)-effectivePrice(a); });
+  else if (sortMode==='name') items.sort(function(a,b){ return a.name.localeCompare(b.name); });
+
+  return items;
+}
+
+function renderCards(step) {
+  var grid = document.getElementById('cards-grid');
+  grid.className = 'grid' + (listViewMode ? ' list-view' : '');
+  var items = getFilteredItems(step);
+
+  document.getElementById('filter-count').textContent = items.length + ' items';
+
+  if (!items.length) {
+    grid.innerHTML = '<p style="grid-column:1/-1;color:var(--muted);font-size:14px;padding:2rem 0;">'
+      + (searchQuery ? 'No items match your search.' : 'No items available for your selected base.')+'</p>';
+    return;
+  }
+
+  grid.innerHTML = items.map(function(item, idx){
+    var isSel = (selections[step.id]||[]).indexOf(item.id)>=0;
+    return buildCardHTML(item, isSel, false, idx);
+  }).join('');
+
+  wireCardEvents(grid, step);
+}
+
+function buildCardHTML(item, isSel, inWishlist, idx) {
+  var price = effectivePrice(item);
+  var hasDiscount = item.salePrice !== null && item.salePrice !== undefined && item.salePrice < item.price;
+  var loved = wishlist.indexOf(item.id)>=0;
+  var delay = idx!==undefined ? (idx*0.04)+'s' : '0s';
+  var badgeHtml = '';
+  if (item.badge==='sale') badgeHtml = '<div class="sale-badge">Sale</div>';
+  else if (item.badge==='new') badgeHtml = '<div class="new-badge">New</div>';
+
+  var imgPart = item.img
+    ? '<img class="card-img" src="'+item.img+'" alt="'+item.name+'" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'flex\'">'
+      + '<div class="card-placeholder" style="display:none">'+(item.emoji||'\u2726')+'</div>'
+    : '<div class="card-placeholder">'+(item.emoji||'\u2726')+'</div>';
+
+  var tagsHtml = (item.tags&&item.tags.length) ? '<div class="card-tags">'+item.tags.map(function(t){return '<span class="card-tag">'+t+'</span>';}).join('')+'</div>' : '';
+
+  return '<div class="card'+(isSel?' selected':'')+'" data-item-id="'+item.id+'" style="animation-delay:'+delay+'">'
+    + '<div class="card-check">\u2713</div>'
+    + badgeHtml
+    + '<button class="card-heart'+(loved?' loved':'')+'" data-heart="'+item.id+'">'+(loved?'\u2665':'\u2661')+'</button>'
+    + imgPart
+    + '<div class="card-body">'
+    +   '<div class="card-name">'+item.name+'</div>'
+    +   '<div class="card-price">'+(hasDiscount?'<span class="orig-price">'+data.currency+item.price.toLocaleString()+'</span>':'')+data.currency+price.toLocaleString()+'</div>'
+    +   (item.desc?'<div class="card-desc">'+item.desc+'</div>':'')
+    +   tagsHtml
+    + '</div></div>';
+}
+
+function wireCardEvents(container, step) {
+  container.querySelectorAll('.card').forEach(function(card){
+    var itemId = card.dataset.itemId;
+    var item = data.items.find(function(i){ return i.id===itemId; });
+    if (!item) return;
+
+    // Heart button — stop propagation so card click doesn't also fire
+    var heart = card.querySelector('.card-heart');
+    if (heart) {
+      heart.addEventListener('click', function(e){
+        e.stopPropagation();
+        toggleWishlist(itemId, heart);
+      });
+    }
+
+    // Long press / right click = detail modal
+    var pressTimer;
+    card.addEventListener('mousedown', function(){ pressTimer = setTimeout(function(){ openDetail(item, step, card); }, 500); });
+    card.addEventListener('mouseup', function(){ clearTimeout(pressTimer); });
+    card.addEventListener('mouseleave', function(){ clearTimeout(pressTimer); });
+    card.addEventListener('contextmenu', function(e){ e.preventDefault(); openDetail(item, step, card); });
+
+    // Main click = select
+    card.addEventListener('click', function(){
+      // Track views
+      data.itemViews[itemId] = (data.itemViews[itemId]||0) + 1;
+      if (step) toggleSelect(step, itemId);
+    });
+  });
+}
+
+// ── Item detail modal ─────────────────────────────────────────────────────────
+function openDetail(item, step, cardEl) {
+  var price = effectivePrice(item);
+  var hasDiscount = item.salePrice !== null && item.salePrice !== undefined && item.salePrice < item.price;
+  var isSel = step ? (selections[step.id]||[]).indexOf(item.id)>=0 : false;
+  var loved = wishlist.indexOf(item.id)>=0;
+
+  var modal = document.getElementById('detail-modal');
+  modal.innerHTML =
+    (item.img
+      ? '<img class="detail-img" src="'+item.img+'" alt="'+item.name+'">'
+      : '<div class="detail-placeholder">'+(item.emoji||'\u2726')+'</div>')
+    + '<div class="detail-body">'
+    +   '<div class="detail-name">'+item.name+'</div>'
+    +   '<div class="detail-price">'+(hasDiscount?'<span style="text-decoration:line-through;color:var(--muted2);margin-right:8px;">'+data.currency+item.price.toLocaleString()+'</span>':'')+data.currency+price.toLocaleString()+'</div>'
+    +   (item.desc?'<div class="detail-desc">'+item.desc+'</div>':'')
+    +   ((item.tags&&item.tags.length)?'<div class="detail-tags">'+item.tags.map(function(t){return '<span class="detail-tag">'+t+'</span>';}).join('')+'</div>':'')
+    +   '<div class="detail-actions">'
+    +     (step?'<button class="detail-select-btn'+(isSel?' selected-state':'')+'" id="detail-sel-btn">'+(isSel?'\u2713 Selected':'Select This')+'</button>':'')
+    +     '<button class="detail-wl-btn'+(loved?' loved':'')+'" id="detail-wl-btn">'+(loved?'\u2665':'\u2661')+'</button>'
+    +   '</div>'
+    + '</div>';
+
+  document.getElementById('detail-overlay').classList.add('open');
+
+  if (step) {
+    document.getElementById('detail-sel-btn').addEventListener('click', function(){
+      toggleSelect(step, item.id);
+      var nowSel = (selections[step.id]||[]).indexOf(item.id)>=0;
+      this.textContent = nowSel ? '\u2713 Selected' : 'Select This';
+      this.classList.toggle('selected-state', nowSel);
+      // also update the card behind
+      if (cardEl) cardEl.classList.toggle('selected', nowSel);
+    });
+  }
+  document.getElementById('detail-wl-btn').addEventListener('click', function(){
+    toggleWishlist(item.id, this);
+    this.textContent = wishlist.indexOf(item.id)>=0 ? '\u2665' : '\u2661';
+    this.classList.toggle('loved', wishlist.indexOf(item.id)>=0);
+  });
+}
+
+document.getElementById('detail-close').addEventListener('click', function(){ document.getElementById('detail-overlay').classList.remove('open'); });
+document.getElementById('detail-overlay').addEventListener('click', function(e){ if(e.target===this) this.classList.remove('open'); });
+
+// ── Toggle select ─────────────────────────────────────────────────────────────
+function toggleSelect(step, itemId) {
+  if (!selections[step.id]) selections[step.id]=[];
+  var arr = selections[step.id];
+  var idx = arr.indexOf(itemId);
+  if (step.multi) {
+    if (idx>=0) arr.splice(idx,1); else arr.push(itemId);
+  } else {
+    selections[step.id] = (idx>=0) ? [] : [itemId];
+  }
+  var items = getFilteredItems(step);
+  document.querySelectorAll('#cards-grid .card').forEach(function(card){
+    var id = card.dataset.itemId;
+    if (id) card.classList.toggle('selected', (selections[step.id]||[]).indexOf(id)>=0);
+  });
+  updateNextBtn(step);
+  updateBanner();
+}
+
+function updateNextBtn(step) {
+  var sel = selections[step.id]||[];
+  var btn = document.getElementById('btn-next');
+  btn.disabled = !step.multi && !step.optional && sel.length===0;
+  btn.textContent = currentStepIdx===data.steps.length-1 ? 'See Summary \u2192' : 'Next \u2192';
+}
+
+function goNext() { currentStepIdx++; if(currentStepIdx>=data.steps.length){renderSummary();showScreen('summary');}else{renderStep();showScreen('step');} }
+function goBack() { if(currentStepIdx<=0){showScreen('home');return;} currentStepIdx--; renderStep(); showScreen('step'); }
+function goSummaryBack() { currentStepIdx=data.steps.length-1; renderStep(); showScreen('step'); }
+function skipStep() { currentStepIdx++; if(currentStepIdx>=data.steps.length){renderSummary();showScreen('summary');}else{renderStep();showScreen('step');} }
+
+// Search & sort
+document.getElementById('search-input').addEventListener('input', function(){
+  searchQuery = this.value.trim();
+  var step = data.steps[currentStepIdx];
+  if (step) renderCards(step);
+});
+document.getElementById('sort-sel').addEventListener('change', function(){
+  sortMode = this.value;
+  var step = data.steps[currentStepIdx];
+  if (step) renderCards(step);
+});
+
+// View toggle
+document.getElementById('vt-grid').addEventListener('click', function(){
+  listViewMode=false; this.classList.add('active'); document.getElementById('vt-list').classList.remove('active');
+  var step = data.steps[currentStepIdx]; if(step) renderCards(step);
+});
+document.getElementById('vt-list').addEventListener('click', function(){
+  listViewMode=true; this.classList.add('active'); document.getElementById('vt-grid').classList.remove('active');
+  var step = data.steps[currentStepIdx]; if(step) renderCards(step);
+});
+
+// ── Summary ───────────────────────────────────────────────────────────────────
+function renderSummary() {
+  document.getElementById('progress-fill').style.width = '100%';
+  var raw = totalPrice();
+  var html = '';
+
+  data.steps.forEach(function(step){
+    var ids = selections[step.id]||[];
+    if (!ids.length) return;
+    html += '<div class="sum-group"><div class="sum-group-title">'+step.name+'</div>';
+    ids.forEach(function(id){
+      var item = data.items.find(function(i){ return i.id===id; });
+      if (!item) return;
+      var price = effectivePrice(item);
+      var imgThumb = item.img
+        ? '<img class="sum-item-img" src="'+item.img+'" alt="'+item.name+'">'
+        : '<div class="sum-item-img">'+(item.emoji||'\u2726')+'</div>';
+      html += '<div class="sum-item">'+imgThumb+'<span class="sum-item-name">'+item.name+'</span><span class="sum-item-price">'+data.currency+price.toLocaleString()+'</span></div>';
+    });
+    html += '</div>';
+  });
+
+  var final = discountedTotal();
+  if (appliedCoupon && final < raw) {
+    var saved = raw - final;
+    html += '<div class="sum-discount-row"><span>Discount ('+appliedCoupon.code+')</span><span>-'+data.currency+saved.toLocaleString()+'</span></div>';
+  }
+  html += '<div class="sum-total"><span class="sum-total-label">Estimated Total</span><span class="sum-total-price">'+data.currency+final.toLocaleString()+'</span></div>';
+
+  // Coupon input
+  html += '<div class="coupon-row"><input class="coupon-input" id="coupon-input" placeholder="Have a coupon code?" value="'+(appliedCoupon?appliedCoupon.code:'')+'">'
+        + '<button class="coupon-btn" id="coupon-apply">'+(appliedCoupon?'Remove':'Apply')+'</button></div>'
+        + '<div class="coupon-msg" id="coupon-msg">'+(appliedCoupon?'<span style="color:var(--green)">\u2714 '+appliedCoupon.code+' applied!</span>':'')+'</div>';
+
+  // Action buttons
+  html += '<div class="sum-actions">'
+        + '<button class="sum-action-btn" id="btn-copy-summary">\uD83D\uDCCB Copy Summary</button>'
+        + '<button class="sum-action-btn" id="btn-save-pdf">\uD83D\uDCE4 Download Summary</button>'
+        + '</div>';
+  html += '<a class="contact-btn" href="'+(data.contactLink||'#')+'" target="_blank">\u2726 Contact to Commission</a>';
+  html += '<p style="font-size:12px;color:var(--muted);text-align:center;margin-top:1rem;">This is an estimate \u2014 final price may vary.</p>';
+  document.getElementById('summary-body').innerHTML = html;
+
+  // Coupon logic
+  document.getElementById('coupon-apply').addEventListener('click', function(){
+    if (appliedCoupon) { appliedCoupon=null; document.getElementById('coupon-input').value=''; renderSummary(); updateBanner(); return; }
+    var code = document.getElementById('coupon-input').value.trim().toUpperCase();
+    var coupon = data.coupons.find(function(c){ return c.code===code; });
+    var msgEl = document.getElementById('coupon-msg');
+    if (!coupon) { msgEl.innerHTML='<span style="color:var(--red)">Invalid code.</span>'; return; }
+    if (coupon.expires && new Date(coupon.expires) < new Date()) { msgEl.innerHTML='<span style="color:var(--red)">This coupon has expired.</span>'; return; }
+    appliedCoupon = coupon;
+    coupon.uses = (coupon.uses||0) + 1;
+    save();
+    renderSummary(); updateBanner();
+  });
+
+  // Copy summary
+  document.getElementById('btn-copy-summary').addEventListener('click', function(){
+    var text = 'Avatar Commission Summary\n\n';
+    data.steps.forEach(function(step){
+      var ids = selections[step.id]||[];
+      if (!ids.length) return;
+      text += step.name+':\n';
+      ids.forEach(function(id){
+        var item = data.items.find(function(i){ return i.id===id; });
+        if (item) text += '  - '+item.name+' ('+data.currency+effectivePrice(item).toLocaleString()+')\n';
+      });
+    });
+    text += '\nTotal: '+data.currency+discountedTotal().toLocaleString();
+    if (appliedCoupon) text += ' (coupon: '+appliedCoupon.code+')';
+    navigator.clipboard.writeText(text).then(function(){ showToast('Summary copied to clipboard!'); });
+  });
+
+  // Download as text file
+  document.getElementById('btn-save-pdf').addEventListener('click', function(){
+    var text = 'Avatar Commission Summary\n'+new Date().toLocaleDateString()+'\n\n';
+    data.steps.forEach(function(step){
+      var ids = selections[step.id]||[];
+      if (!ids.length) return;
+      text += '[ '+step.name+' ]\n';
+      ids.forEach(function(id){
+        var item = data.items.find(function(i){ return i.id===id; });
+        if (item) text += '  '+item.name+' ............. '+data.currency+effectivePrice(item).toLocaleString()+'\n';
+      });
+      text += '\n';
+    });
+    if (appliedCoupon) text += 'Coupon ('+appliedCoupon.code+'): -'+data.currency+(totalPrice()-discountedTotal()).toLocaleString()+'\n';
+    text += '---\nTotal: '+data.currency+discountedTotal().toLocaleString()+'\n\nContact: '+(data.contactLink||'N/A');
+    var blob = new Blob([text], {type:'text/plain'});
+    var a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='avatar-commission.txt';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
+    showToast('Summary downloaded!');
+  });
+
+  updateBanner();
+}
+
+// ── Hidden admin — triple-click logo ─────────────────────────────────────────
+var logoClicks=0, logoTimer=null;
+document.getElementById('nav-logo').addEventListener('click', function(){
+  logoClicks++;
+  clearTimeout(logoTimer);
+  logoTimer = setTimeout(function(){ logoClicks=0; }, 700);
+  if (logoClicks>=10) { logoClicks=0; document.getElementById('admin-overlay').classList.add('open'); if(isAdmin) showAdminPanel(); else showLoginSection(); }
+});
+
+function closeAdmin(){ document.getElementById('admin-overlay').classList.remove('open'); }
+document.getElementById('btn-close-admin').addEventListener('click', closeAdmin);
+document.getElementById('admin-overlay').addEventListener('click', function(e){ if(e.target===this) closeAdmin(); });
+
+function showLoginSection(){
+  document.getElementById('login-section').style.display='block';
+  document.getElementById('admin-panel').style.display='none';
+  document.getElementById('modal-title').textContent='\u2726';
+}
+
+function tryLogin(){
+  var pw=document.getElementById('admin-pw').value;
+  if(pw===data.password){ isAdmin=true; document.getElementById('login-err').textContent=''; document.getElementById('admin-pw').value=''; document.getElementById('admin-dot').classList.add('show'); showAdminPanel(); }
+  else document.getElementById('login-err').textContent='Incorrect.';
+}
+document.getElementById('btn-login').addEventListener('click', tryLogin);
+document.getElementById('admin-pw').addEventListener('keydown', function(e){ if(e.key==='Enter') tryLogin(); });
+
+function showAdminPanel(){
+  document.getElementById('login-section').style.display='none';
+  document.getElementById('admin-panel').style.display='block';
+  document.getElementById('modal-title').textContent='Studio Settings';
+  refreshStepSelect(); refreshItemList(); refreshStepList(); refreshCouponList(); renderAdminStats();
+  document.getElementById('set-name').value=data.studioName;
+  document.getElementById('set-contact').value=data.contactLink;
+  document.getElementById('set-currency').value=data.currency;
+  document.getElementById('set-desc').value=data.heroDesc||'';
+  refreshBasesPicker([]);
+}
+
+document.querySelectorAll('.admin-tab').forEach(function(tab){
+  tab.addEventListener('click', function(){
+    document.querySelectorAll('.admin-tab').forEach(function(t){ t.classList.remove('active'); });
+    document.querySelectorAll('.admin-section').forEach(function(s){ s.classList.remove('active'); });
+    tab.classList.add('active');
+    document.getElementById('atab-'+tab.dataset.tab).classList.add('active');
+    if (tab.dataset.tab==='stats') renderAdminStats();
+  });
+});
+
+// ── Tags input ────────────────────────────────────────────────────────────────
+function renderTagPills() {
+  var wrap = document.getElementById('tags-wrap');
+  wrap.querySelectorAll('.tag-pill').forEach(function(p){ p.remove(); });
+  var input = document.getElementById('f-tags-input');
+  formTags.forEach(function(tag, i){
+    var pill = document.createElement('span');
+    pill.className = 'tag-pill';
+    pill.innerHTML = tag + '<button data-i="'+i+'">&times;</button>';
+    pill.querySelector('button').addEventListener('click', function(){ formTags.splice(parseInt(this.dataset.i),1); renderTagPills(); });
+    wrap.insertBefore(pill, input);
+  });
+}
+document.getElementById('f-tags-input').addEventListener('keydown', function(e){
+  if (e.key==='Enter' || e.key===',') {
+    e.preventDefault();
+    var val = this.value.trim().replace(',','');
+    if (val && formTags.indexOf(val)<0) { formTags.push(val); renderTagPills(); }
+    this.value='';
+  }
+  if (e.key==='Backspace' && !this.value && formTags.length) { formTags.pop(); renderTagPills(); }
+});
+document.getElementById('tags-wrap').addEventListener('click', function(){ document.getElementById('f-tags-input').focus(); });
+
+// ── Bases picker ──────────────────────────────────────────────────────────────
+function refreshStepSelect(){
+  document.getElementById('f-step').innerHTML = data.steps.map(function(s){ return '<option value="'+s.id+'">'+s.name+'</option>'; }).join('');
+  refreshBasesPicker([]);
+}
+
+function refreshBasesPicker(selected){
+  formSelectedBases = selected||[];
+  var container = document.getElementById('f-bases');
+  if (!container) return;
+  var baseStep = data.steps[0];
+  var baseItems = baseStep ? data.items.filter(function(i){ return i.step===baseStep.id; }) : [];
+  if (!baseItems.length){ container.innerHTML='<span class="compat-note">Add base avatars first.</span>'; return; }
+  container.innerHTML = baseItems.map(function(base){
+    var on = formSelectedBases.indexOf(base.id)>=0;
+    return '<span class="base-chip'+(on?' on':'')+'" data-id="'+base.id+'">'+(base.emoji||'')+' '+base.name+'</span>';
+  }).join('');
+  container.querySelectorAll('.base-chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      var id=chip.dataset.id, idx=formSelectedBases.indexOf(id);
+      if(idx>=0) formSelectedBases.splice(idx,1); else formSelectedBases.push(id);
+      refreshBasesPicker(formSelectedBases);
+    });
+  });
+}
+
+// ── Items CRUD ────────────────────────────────────────────────────────────────
+function refreshItemList(){
+  var list = document.getElementById('item-list');
+  if (!data.items.length){ list.innerHTML='<p style="font-size:13px;color:var(--muted);">No items yet.</p>'; return; }
+  list.innerHTML = data.items.map(function(item){
+    var step = data.steps.find(function(s){ return s.id===item.step; });
+    var isEditing = editingItemId===item.id;
+    var baseStep = data.steps[0];
+    var compatNames = (item.bases&&item.bases.length&&baseStep) ? item.bases.map(function(bid){ var b=data.items.find(function(x){return x.id===bid;}); return b?b.name:''; }).filter(Boolean) : [];
+    var compatBadge = compatNames.length ? '<span class="row-sub" style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">\u25c6 '+compatNames.join(', ')+'</span>' : '<span class="row-sub" style="color:var(--muted2);">all</span>';
+    return '<div class="list-row" style="'+(isEditing?'border-color:var(--gold);background:#fdf8ec;':'')+'">'
+      + '<span style="font-size:18px">'+(item.emoji||'\u2726')+'</span>'
+      + '<span class="row-name">'+item.name+'</span>'
+      + '<span class="row-sub">'+(step?step.name:'?')+'</span>'
+      + compatBadge
+      + '<span class="row-price">'+data.currency+effectivePrice(item).toLocaleString()+'</span>'
+      + '<button class="btn-edit" data-id="'+item.id+'" title="Edit">&#9998;</button>'
+      + '<button class="btn-del" data-id="'+item.id+'" title="Delete">\u00d7</button>'
+      + '</div>';
+  }).join('');
+  list.querySelectorAll('.btn-del').forEach(function(btn){ btn.addEventListener('click', function(){ deleteItem(btn.dataset.id); }); });
+  list.querySelectorAll('.btn-edit').forEach(function(btn){ btn.addEventListener('click', function(){ startEditItem(btn.dataset.id); }); });
+}
+
+function startEditItem(id){
+  var item = data.items.find(function(i){ return i.id===id; });
+  if (!item) return;
+  editingItemId = id;
+  document.getElementById('f-name').value=item.name;
+  document.getElementById('f-price').value=item.price;
+  document.getElementById('f-sale').value=item.salePrice||'';
+  document.getElementById('f-desc').value=item.desc||'';
+  document.getElementById('f-img').value=item.img||'';
+  document.getElementById('f-emoji').value=item.emoji||'';
+  document.getElementById('f-badge').value=item.badge||'';
+  formTags = (item.tags||[]).slice(); renderTagPills();
+  var stepSel=document.getElementById('f-step');
+  for(var i=0;i<stepSel.options.length;i++){ if(stepSel.options[i].value===item.step){ stepSel.selectedIndex=i; break; } }
+  refreshBasesPicker(item.bases?item.bases.slice():[]);
+  document.getElementById('btn-add-item').textContent='Save Changes';
+  document.getElementById('edit-mode-bar').classList.add('show');
+  refreshItemList();
+  document.getElementById('f-name').focus();
+  document.getElementById('f-name').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function cancelEditItem(){
+  editingItemId=null;
+  document.getElementById('btn-add-item').textContent='+ Add Item';
+  document.getElementById('edit-mode-bar').classList.remove('show');
+  ['f-name','f-price','f-sale','f-desc','f-img','f-emoji'].forEach(function(id){ document.getElementById(id).value=''; });
+  document.getElementById('f-badge').value='';
+  formTags=[]; renderTagPills(); refreshBasesPicker([]); refreshItemList();
+}
+document.getElementById('btn-cancel-edit').addEventListener('click', cancelEditItem);
+
+document.getElementById('btn-add-item').addEventListener('click', function(){
+  var name=document.getElementById('f-name').value.trim();
+  var step=document.getElementById('f-step').value;
+  var price=parseFloat(document.getElementById('f-price').value)||0;
+  var saleVal=document.getElementById('f-sale').value.trim();
+  var salePrice=saleVal!==''?parseFloat(saleVal):null;
+  var desc=document.getElementById('f-desc').value.trim();
+  var img=document.getElementById('f-img').value.trim();
+  var emoji=document.getElementById('f-emoji').value.trim()||'\u2726';
+  var badge=document.getElementById('f-badge').value;
+  var tags=formTags.slice();
+  var bases=formSelectedBases.slice();
+  if(!name||!step){ alert('Name and step are required.'); return; }
+
+  if(editingItemId){
+    var item=data.items.find(function(i){ return i.id===editingItemId; });
+    if(item){ item.name=name;item.step=step;item.price=price;item.salePrice=salePrice;item.desc=desc;item.img=img;item.emoji=emoji;item.badge=badge;item.tags=tags;item.bases=bases; }
+    save(); cancelEditItem(); showToast('Item updated!');
+  } else {
+    data.items.push({id:uid(),step:step,name:name,price:price,salePrice:salePrice,desc:desc,img:img,emoji:emoji,badge:badge,tags:tags,bases:bases});
+    save(); refreshItemList();
+    ['f-name','f-price','f-sale','f-desc','f-img','f-emoji'].forEach(function(id){ document.getElementById(id).value=''; });
+    document.getElementById('f-badge').value='';
+    formTags=[]; renderTagPills(); refreshBasesPicker([]);
+    showToast('Item added!');
+  }
+  renderFeatured(); updateHeroStats();
+});
+
+function deleteItem(id){
+  if(editingItemId===id) cancelEditItem();
+  if(!confirm('Delete this item?')) return;
+  data.items=data.items.filter(function(i){ return i.id!==id; });
+  save(); refreshItemList(); renderFeatured(); updateHeroStats();
+}
+
+// ── Steps CRUD ────────────────────────────────────────────────────────────────
+function refreshStepList(){
+  var list=document.getElementById('step-list');
+  if(!data.steps.length){ list.innerHTML='<p style="font-size:13px;color:var(--muted);">No steps.</p>'; return; }
+  list.innerHTML=data.steps.map(function(step){
+    var count=data.items.filter(function(i){ return i.step===step.id; }).length;
+    return '<div class="list-row">'
+      +'<span class="row-name">'+step.name+'</span>'
+      +'<span class="row-sub">'+(step.multi?'multi':'single')+(step.optional?' \u00b7 optional':'')+'</span>'
+      +'<span style="font-size:12px;color:var(--muted);">'+count+' items</span>'
+      +'<button class="btn-del" data-id="'+step.id+'">\u00d7</button>'
+      +'</div>';
+  }).join('');
+  list.querySelectorAll('.btn-del').forEach(function(btn){ btn.addEventListener('click', function(){ deleteStep(btn.dataset.id); }); });
+}
+
+document.getElementById('btn-add-step').addEventListener('click', function(){
+  var name=document.getElementById('sf-name').value.trim();
+  var sub=document.getElementById('sf-sub').value.trim();
+  var multi=document.getElementById('sf-multi').checked;
+  var optional=document.getElementById('sf-optional').checked;
+  if(!name){ alert('Step name is required.'); return; }
+  data.steps.push({id:uid(),name:name,sub:sub||('Choose your '+name.toLowerCase()),multi:multi,optional:optional});
+  save(); refreshStepList(); refreshStepSelect(); updateFlowHint();
+  document.getElementById('sf-name').value=''; document.getElementById('sf-sub').value='';
+  document.getElementById('sf-multi').checked=false; document.getElementById('sf-optional').checked=false;
+  showToast('Step added!');
+});
+
+function deleteStep(id){
+  if(!confirm('Delete this step and all its items?')) return;
+  data.steps=data.steps.filter(function(s){ return s.id!==id; });
+  data.items=data.items.filter(function(i){ return i.step!==id; });
+  save(); refreshStepList(); refreshStepSelect(); refreshItemList(); updateFlowHint(); updateHeroStats();
+}
+
+// ── Coupons ───────────────────────────────────────────────────────────────────
+function refreshCouponList(){
+  var list=document.getElementById('coupon-list');
+  if(!data.coupons.length){ list.innerHTML='<p style="font-size:13px;color:var(--muted);">No coupons yet.</p>'; return; }
+  list.innerHTML=data.coupons.map(function(c){
+    var expired=c.expires&&new Date(c.expires)<new Date();
+    return '<div class="list-row" style="'+(expired?'opacity:.5;':'')+'">'
+      +'<span class="row-name" style="font-family:\'DM Mono\',monospace;font-size:12px;">'+c.code+'</span>'
+      +'<span class="row-sub">'+c.value+(c.type==='percent'?'%':data.currency)+' off</span>'
+      +'<span class="row-sub">'+(c.expires?'exp '+c.expires:'no exp')+' \u00b7 '+( c.uses||0)+' uses</span>'
+      +(expired?'<span style="font-size:10px;color:var(--red);font-family:\'DM Mono\',monospace;">expired</span>':'')
+      +'<button class="btn-del" data-code="'+c.code+'">\u00d7</button>'
+      +'</div>';
+  }).join('');
+  list.querySelectorAll('.btn-del').forEach(function(btn){
+    btn.addEventListener('click', function(){ data.coupons=data.coupons.filter(function(c){ return c.code!==btn.dataset.code; }); save(); refreshCouponList(); });
+  });
+}
+
+document.getElementById('btn-add-coupon').addEventListener('click', function(){
+  var code=document.getElementById('cp-code').value.trim().toUpperCase();
+  var type=document.getElementById('cp-type').value;
+  var value=parseFloat(document.getElementById('cp-value').value)||0;
+  var expires=document.getElementById('cp-expires').value;
+  if(!code||!value){ alert('Code and value required.'); return; }
+  if(data.coupons.find(function(c){ return c.code===code; })){ alert('Code already exists.'); return; }
+  data.coupons.push({code:code,type:type,value:value,expires:expires,uses:0});
+  save(); refreshCouponList();
+  document.getElementById('cp-code').value=''; document.getElementById('cp-value').value=''; document.getElementById('cp-expires').value='';
+  showToast('Coupon added!');
+});
+
+// ── Settings ──────────────────────────────────────────────────────────────────
+document.getElementById('btn-save-settings').addEventListener('click', function(){
+  var newPw=document.getElementById('set-pw').value.trim();
+  var name=document.getElementById('set-name').value.trim();
+  var contact=document.getElementById('set-contact').value.trim();
+  var currency=document.getElementById('set-currency').value.trim();
+  var desc=document.getElementById('set-desc').value.trim();
+  if(newPw) data.password=newPw;
+  if(name) data.studioName=name;
+  data.contactLink=contact; data.currency=currency||'\u00a5'; data.heroDesc=desc;
+  save();
+  document.getElementById('studio-label').textContent=data.studioName;
+  document.getElementById('hero-desc').textContent=data.heroDesc;
+  document.getElementById('set-pw').value='';
+  var msg=document.getElementById('settings-msg'); msg.textContent='Saved!';
+  setTimeout(function(){ msg.textContent=''; },2000);
+  showToast('Settings saved!');
+});
+
+// ── Admin stats ───────────────────────────────────────────────────────────────
+function renderAdminStats(){
+  document.getElementById('stats-grid').innerHTML=
+    '<div class="stat-box"><div class="stat-num">'+data.items.length+'</div><div class="stat-lbl">Items</div></div>'
+    +'<div class="stat-box"><div class="stat-num">'+data.steps.length+'</div><div class="stat-lbl">Steps</div></div>'
+    +'<div class="stat-box"><div class="stat-num">'+(data.viewCount||0)+'</div><div class="stat-lbl">Sessions</div></div>';
+
+  var views = data.itemViews||{};
+  var sorted = Object.keys(views).sort(function(a,b){ return views[b]-views[a]; }).slice(0,5);
+  var popHtml = sorted.length ? sorted.map(function(id){
+    var item=data.items.find(function(i){ return i.id===id; });
+    return '<div class="list-row"><span class="row-name">'+(item?item.name:id)+'</span><span class="row-sub">'+(item?item.emoji:'')+'</span><span class="row-price">'+views[id]+' views</span></div>';
+  }).join('') : '<p style="font-size:13px;color:var(--muted);">No data yet.</p>';
+  document.getElementById('stats-popular').innerHTML = popHtml;
+
+  var cpHtml = data.coupons.length ? data.coupons.map(function(c){
+    return '<div class="list-row"><span class="row-name" style="font-family:\'DM Mono\',monospace;font-size:12px;">'+c.code+'</span><span class="row-price">'+(c.uses||0)+' uses</span></div>';
+  }).join('') : '<p style="font-size:13px;color:var(--muted);">No coupons.</p>';
+  document.getElementById('stats-coupons').innerHTML = cpHtml;
+}
+
+// ── JSON export / import ──────────────────────────────────────────────────────
+document.getElementById('btn-export').addEventListener('click', function(){
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='avatar-studio-backup.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href);
+  showToast('Exported!');
+});
+document.getElementById('btn-import').addEventListener('click', function(){ document.getElementById('json-input').click(); });
+document.getElementById('json-input').addEventListener('change', function(e){
+  var file=e.target.files[0]; if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      var parsed=JSON.parse(ev.target.result);
+      if(!parsed.steps||!parsed.items) throw new Error('bad');
+      if(!confirm('Replace all current data?')) return;
+      data=JSON.parse(JSON.stringify(DEFAULT_DATA));
+      Object.keys(parsed).forEach(function(k){ data[k]=parsed[k]; });
+      data.items.forEach(function(i){ if(!i.tags) i.tags=[]; if(!i.bases) i.bases=[]; if(i.salePrice===undefined) i.salePrice=null; if(!i.badge) i.badge=''; });
+      data.steps.forEach(function(s){ if(s.optional===undefined) s.optional=false; });
+      if(!data.coupons) data.coupons=[];
+      save(); showAdminPanel();
+      document.getElementById('studio-label').textContent=data.studioName;
+      document.getElementById('hero-desc').textContent=data.heroDesc||'';
+      updateFlowHint(); updateHeroStats(); renderFeatured();
+      showToast('Imported!');
+    } catch(err){ alert('Invalid file.'); }
+  };
+  reader.readAsText(file); e.target.value='';
+});
+
+// ── Bake current data into a new HTML file ────────────────────────────────────
+document.getElementById('btn-bake').addEventListener('click', function(){
+  // Read this very page's source, then replace the DEFAULT_DATA block with live data
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', window.location.href, true);
+  xhr.responseType = 'text';
+  xhr.onload = function(){
+    var src = xhr.responseText;
+
+    // Build a clean snapshot of current data (never include viewCount in baked defaults)
+    var snapshot = JSON.parse(JSON.stringify(data));
+    // Reset runtime stats so the baked file starts fresh
+    snapshot.viewCount = 0;
+    snapshot.itemViews = {};
+    // orders stay — they are part of your studio config
+    var jsonStr = JSON.stringify(snapshot, null, 2);
+
+    // Replace the DEFAULT_DATA variable declaration with the live snapshot
+    // We look for the block: var DEFAULT_DATA = { ... }; (ends with the closing };)
+    var startMarker = 'var DEFAULT_DATA = {';
+    var startIdx = src.indexOf(startMarker);
+    if (startIdx === -1) { alert('Could not locate DEFAULT_DATA in file. Try re-downloading the original.'); return; }
+
+    // Walk forward to find the matching closing }; 
+    var depth = 0;
+    var i = startIdx + startMarker.length - 1; // sit on the opening {
+    for (; i < src.length; i++) {
+      if (src[i] === '{') depth++;
+      else if (src[i] === '}') {
+        depth--;
+        if (depth === 0) break;
+      }
+    }
+    // i now points at the closing } of DEFAULT_DATA, move past the ;
+    var endIdx = src.indexOf(';', i);
+    if (endIdx === -1) endIdx = i;
+
+    var before = src.slice(0, startIdx);
+    var after  = src.slice(endIdx + 1);
+    var baked  = before + 'var DEFAULT_DATA = ' + jsonStr + ';' + after;
+
+    // Also remove the localStorage read so baked data is always the default on first load
+    // (localStorage will still override if user changes things after)
+    var blob = new Blob([baked], { type: 'text/html' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (data.studioName || 'avatar-studio').toLowerCase().replace(/\s+/g,'-') + '.html';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+    showToast('File downloaded with your data baked in!');
+  };
+  xhr.onerror = function(){
+    // Fallback: if XHR fails (e.g. opened from file://), ask user to use Export JSON instead
+    alert('Could not read the page source directly. Use Export JSON to save your data, then Import JSON on the new device.');
+  };
+  xhr.send();
+});
+
+// ── Wire buttons ──────────────────────────────────────────────────────────────
+document.getElementById('btn-start').addEventListener('click', startFlow);
+document.getElementById('btn-back').addEventListener('click', goBack);
+document.getElementById('btn-next').addEventListener('click', goNext);
+document.getElementById('btn-skip').addEventListener('click', skipStep);
+document.getElementById('btn-sum-back').addEventListener('click', goSummaryBack);
+document.getElementById('btn-restart').addEventListener('click', resetFlow);
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+document.getElementById('studio-label').textContent = data.studioName;
+document.getElementById('hero-desc').textContent = data.heroDesc||'';
+updateFlowHint();
+updateHeroStats();
+renderFeatured();
+updateWlBadge();
+</script>
+</body>
+</html>
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// FEATURE PACK 2 — injected after main script
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ── 1. Step reordering (Up/Down arrows in admin) ──────────────────────────
+(function patchStepList(){
+  var orig = window.refreshStepList;
+  window.refreshStepList = function(){
+    var list = document.getElementById('step-list');
+    if (!data.steps.length){ list.innerHTML='<p style="font-size:13px;color:var(--muted);">No steps.</p>'; return; }
+    list.innerHTML = data.steps.map(function(step, idx){
+      var count = data.items.filter(function(i){ return i.step===step.id; }).length;
+      return '<div class="list-row" data-sid="'+step.id+'">'
+        +'<div style="display:flex;flex-direction:column;gap:2px;flex-shrink:0;">'
+        +  '<button class="btn-edit btn-step-up" data-idx="'+idx+'" title="Move up" '+(idx===0?'disabled style="opacity:.3"':'')+'>&#8593;</button>'
+        +  '<button class="btn-edit btn-step-dn" data-idx="'+idx+'" title="Move down" '+(idx===data.steps.length-1?'disabled style="opacity:.3"':'')+'>&#8595;</button>'
+        +'</div>'
+        +'<span class="row-name">'+step.name+'</span>'
+        +'<span class="row-sub">'+(step.multi?'multi':'single')+(step.optional?' &middot; optional':'')+'</span>'
+        +'<span style="font-size:12px;color:var(--muted);">'+count+' items</span>'
+        +'<button class="btn-del" data-id="'+step.id+'">\u00d7</button>'
+        +'</div>';
+    }).join('');
+    list.querySelectorAll('.btn-del').forEach(function(btn){ btn.addEventListener('click', function(){ deleteStep(btn.dataset.id); }); });
+    list.querySelectorAll('.btn-step-up').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var i = parseInt(btn.dataset.idx);
+        if (i<=0) return;
+        var tmp = data.steps[i]; data.steps[i]=data.steps[i-1]; data.steps[i-1]=tmp;
+        save(); refreshStepList(); refreshStepSelect(); updateFlowHint();
+      });
+    });
+    list.querySelectorAll('.btn-step-dn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var i = parseInt(btn.dataset.idx);
+        if (i>=data.steps.length-1) return;
+        var tmp = data.steps[i]; data.steps[i]=data.steps[i+1]; data.steps[i+1]=tmp;
+        save(); refreshStepList(); refreshStepSelect(); updateFlowHint();
+      });
+    });
+  };
+  // run immediately to patch in
+  if (document.getElementById('step-list')) window.refreshStepList();
+})();
+
+// ── 2. Item reordering (Up/Down in admin items list) ─────────────────────
+(function patchItemList(){
+  var origRefresh = window.refreshItemList;
+  window.refreshItemList = function(){
+    var list = document.getElementById('item-list');
+    if (!data.items.length){ list.innerHTML='<p style="font-size:13px;color:var(--muted);">No items yet.</p>'; return; }
+    list.innerHTML = data.items.map(function(item, idx){
+      var step = data.steps.find(function(s){ return s.id===item.step; });
+      var isEditing = editingItemId===item.id;
+      var baseStep = data.steps[0];
+      var compatNames = (item.bases&&item.bases.length&&baseStep)
+        ? item.bases.map(function(bid){ var b=data.items.find(function(x){return x.id===bid;}); return b?b.name:''; }).filter(Boolean) : [];
+      var compatBadge = compatNames.length
+        ? '<span class="row-sub" style="max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">\u25c6 '+compatNames.join(', ')+'</span>'
+        : '<span class="row-sub" style="color:var(--muted2);">all</span>';
+      return '<div class="list-row" style="'+(isEditing?'border-color:var(--gold);background:#fdf8ec;':'')+'">'
+        + '<div style="display:flex;flex-direction:column;gap:2px;flex-shrink:0;">'
+        +   '<button class="btn-edit btn-item-up" data-idx="'+idx+'" '+(idx===0?'disabled style="opacity:.3"':'')+'>&#8593;</button>'
+        +   '<button class="btn-edit btn-item-dn" data-idx="'+idx+'" '+(idx===data.items.length-1?'disabled style="opacity:.3"':'')+'>&#8595;</button>'
+        + '</div>'
+        + '<span style="font-size:16px;flex-shrink:0;">'+(item.emoji||'\u2726')+'</span>'
+        + '<span class="row-name">'+item.name+'</span>'
+        + '<span class="row-sub">'+(step?step.name:'?')+'</span>'
+        + compatBadge
+        + '<span class="row-price">'+data.currency+effectivePrice(item).toLocaleString()+'</span>'
+        + '<button class="btn-edit" data-id="'+item.id+'" title="Edit">&#9998;</button>'
+        + '<button class="btn-del" data-id="'+item.id+'" title="Delete">\u00d7</button>'
+        + '</div>';
+    }).join('');
+    list.querySelectorAll('.btn-del').forEach(function(btn){ btn.addEventListener('click', function(){ deleteItem(btn.dataset.id); }); });
+    list.querySelectorAll('.btn-edit[data-id]').forEach(function(btn){ btn.addEventListener('click', function(){ startEditItem(btn.dataset.id); }); });
+    list.querySelectorAll('.btn-item-up').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var i=parseInt(btn.dataset.idx); if(i<=0) return;
+        var tmp=data.items[i]; data.items[i]=data.items[i-1]; data.items[i-1]=tmp;
+        save(); refreshItemList(); showToast('Item moved up');
+      });
+    });
+    list.querySelectorAll('.btn-item-dn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var i=parseInt(btn.dataset.idx); if(i>=data.items.length-1) return;
+        var tmp=data.items[i]; data.items[i]=data.items[i+1]; data.items[i+1]=tmp;
+        save(); refreshItemList(); showToast('Item moved down');
+      });
+    });
+  };
+  if (document.getElementById('item-list')) window.refreshItemList();
+})();
+
+// ── 3. Featured items manager in admin settings ───────────────────────────
+(function addFeaturedManager(){
+  var settingsSection = document.getElementById('atab-settings');
+  if (!settingsSection) return;
+  var div = document.createElement('div');
+  div.innerHTML = '<div class="divider"></div>'
+    + '<div class="mini-label">Featured Items (shown on homepage)</div>'
+    + '<div id="featured-mgr" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>'
+    + '<p style="font-size:11px;color:var(--muted2);">Click an item to toggle it as featured on the home page.</p>';
+  settingsSection.appendChild(div);
+
+  function renderFeaturedMgr(){
+    var mgr = document.getElementById('featured-mgr');
+    if (!mgr) return;
+    mgr.innerHTML = data.items.map(function(item){
+      var on = (data.featuredIds||[]).indexOf(item.id)>=0;
+      return '<span class="base-chip'+(on?' on':'')+'" data-fid="'+item.id+'" style="cursor:pointer;">'+(item.emoji||'')+'&nbsp;'+item.name+'</span>';
+    }).join('');
+    mgr.querySelectorAll('.base-chip').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        var id = chip.dataset.fid;
+        if (!data.featuredIds) data.featuredIds=[];
+        var idx = data.featuredIds.indexOf(id);
+        if (idx>=0) data.featuredIds.splice(idx,1); else data.featuredIds.push(id);
+        save(); renderFeaturedMgr(); renderFeatured(); showToast('Featured updated');
+      });
+    });
+  }
+
+  // patch showAdminPanel to also call this
+  var origShow = window.showAdminPanel;
+  window.showAdminPanel = function(){
+    origShow();
+    setTimeout(renderFeaturedMgr, 50);
+  };
+})();
+
+// ── 4. Bundle deals ───────────────────────────────────────────────────────
+// If customer selects 3+ items total, show a bundle discount badge
+(function bundleDeals(){
+  var origUpdateBanner = window.updateBanner;
+  window.updateBanner = function(){
+    origUpdateBanner();
+    var totalSel = 0;
+    Object.keys(selections).forEach(function(sid){ totalSel += (selections[sid]||[]).length; });
+    // Show bundle tip in nav-note when on step screen
+    var note = document.getElementById('nav-note');
+    if (note && totalSel>=3 && currentScreen==='step') {
+      var step = data.steps[currentStepIdx];
+      var baseText = step ? (step.multi ? 'Multi-select \u2014 pick as many as you like' : 'Select one to continue') : '';
+      note.innerHTML = baseText + ' &nbsp; <span style="color:var(--gold);font-size:11px;">&#10022; '+totalSel+' items selected</span>';
+    }
+  };
+})();
+
+// ── 5. Keyboard shortcuts ─────────────────────────────────────────────────
+document.addEventListener('keydown', function(e){
+  // Don't fire if typing in an input
+  if (e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT') return;
+  if (document.getElementById('admin-overlay').classList.contains('open')) return;
+  if (document.getElementById('detail-overlay').classList.contains('open')){
+    if (e.key==='Escape') document.getElementById('detail-overlay').classList.remove('open');
+    return;
+  }
+  if (currentScreen==='step') {
+    if (e.key==='ArrowRight'||e.key==='Enter') { var nb=document.getElementById('btn-next'); if(!nb.disabled) goNext(); }
+    if (e.key==='ArrowLeft') goBack();
+    if (e.key==='Escape') { showScreen('home'); }
+    if (e.key==='/') { e.preventDefault(); document.getElementById('search-input').focus(); }
+  }
+  if (currentScreen==='home') {
+    if (e.key==='Enter') startFlow();
+  }
+  if (currentScreen==='summary') {
+    if (e.key==='Escape') { goSummaryBack(); }
+  }
+});
+
+// ── 6. Auto-save draft selections to localStorage ─────────────────────────
+(function draftSave(){
+  // Save selections on every toggle so customer can resume
+  var origToggle = window.toggleSelect;
+  window.toggleSelect = function(step, itemId){
+    origToggle(step, itemId);
+    localStorage.setItem('avatarDraft', JSON.stringify({selections:selections, stepIdx:currentStepIdx}));
+  };
+
+  // On start, offer to resume draft
+  var draft = null;
+  try { draft = JSON.parse(localStorage.getItem('avatarDraft')||'null'); } catch(e){}
+  if (draft && draft.selections && Object.keys(draft.selections).length) {
+    var startBtn = document.getElementById('btn-start');
+    if (startBtn) {
+      var resumeBtn = document.createElement('button');
+      resumeBtn.className = 'wl-btn-hero';
+      resumeBtn.textContent = '\u21BA Resume Last Session';
+      resumeBtn.style.fontSize = '16px';
+      resumeBtn.addEventListener('click', function(){
+        selections = draft.selections;
+        currentStepIdx = Math.min(draft.stepIdx||0, data.steps.length-1);
+        renderStep(); showScreen('step');
+        resumeBtn.remove();
+      });
+      startBtn.parentNode.insertBefore(resumeBtn, startBtn.nextSibling);
+    }
+  }
+
+  // Clear draft on reset
+  var origReset = window.resetFlow;
+  window.resetFlow = function(){
+    origReset();
+    localStorage.removeItem('avatarDraft');
+    // remove resume btn if still visible
+    document.querySelectorAll('.wl-btn-hero').forEach(function(b){ if(b.textContent.indexOf('Resume')>=0) b.remove(); });
+  };
+})();
+
+// ── 7. Item count badge per step in breadcrumb ────────────────────────────
+(function patchBreadcrumb(){
+  var origRenderStep = window.renderStep;
+  // We'll patch the breadcrumb render inline via a post-hook
+  var origRender = window.renderStep;
+  window.renderStep = function(){
+    origRender();
+    // add counts to breadcrumb chips
+    var bc = document.getElementById('breadcrumb');
+    if (!bc) return;
+    // breadcrumb already rendered, enhance with item count pill
+    data.steps.slice(0, currentStepIdx).forEach(function(s, i){
+      var count = (selections[s.id]||[]).length;
+      if (count>0) {
+        var spans = bc.querySelectorAll('span');
+        if (spans[i*2]) {
+          spans[i*2].innerHTML = spans[i*2].textContent + ' <span style="background:var(--gold);color:var(--ink);border-radius:100px;font-size:10px;padding:1px 6px;margin-left:4px;">'+count+'</span>';
+        }
+      }
+    });
+  };
+})();
+
+// ── 8. Smooth card entrance animations on step change ────────────────────
+(function cardAnimations(){
+  var origRenderCards = window.renderCards;
+  window.renderCards = function(step){
+    origRenderCards(step);
+    var cards = document.querySelectorAll('#cards-grid .card');
+    cards.forEach(function(card, i){
+      card.style.opacity='0';
+      card.style.transform='translateY(14px)';
+      setTimeout(function(){
+        card.style.transition='opacity .25s ease, transform .25s ease';
+        card.style.opacity='1';
+        card.style.transform='translateY(0)';
+      }, i*40);
+    });
+  };
+})();
+
+// ── 9. Price breakdown tooltip on banner ─────────────────────────────────
+(function priceTooltip(){
+  var banner = document.getElementById('price-banner');
+  if (!banner) return;
+  var tip = document.createElement('div');
+  tip.style.cssText = 'position:fixed;top:90px;right:1rem;z-index:200;background:var(--ink);color:var(--paper);'
+    +'border-radius:10px;padding:12px 16px;font-size:12px;line-height:1.8;display:none;min-width:200px;'
+    +'box-shadow:0 8px 32px rgba(0,0,0,.3);font-family:\'DM Mono\',monospace;';
+  document.body.appendChild(tip);
+
+  banner.style.cursor='pointer';
+  banner.addEventListener('click', function(){
+    if (tip.style.display==='block'){ tip.style.display='none'; return; }
+    var html='<div style="margin-bottom:8px;font-size:10px;letter-spacing:2px;opacity:.5;">BREAKDOWN</div>';
+    data.steps.forEach(function(step){
+      var ids=selections[step.id]||[];
+      ids.forEach(function(id){
+        var item=data.items.find(function(i){ return i.id===id; });
+        if(item) html+=item.name+' &nbsp; '+data.currency+effectivePrice(item).toLocaleString()+'<br>';
+      });
+    });
+    if (appliedCoupon){
+      var saved=totalPrice()-discountedTotal();
+      html+='<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);color:var(--gold3);">Coupon: -'+data.currency+saved.toLocaleString()+'</div>';
+    }
+    html+='<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);font-weight:600;">Total: '+data.currency+discountedTotal().toLocaleString()+'</div>';
+    tip.innerHTML=html;
+    tip.style.display='block';
+  });
+
+  document.addEventListener('click', function(e){
+    if (!banner.contains(e.target)&&!tip.contains(e.target)) tip.style.display='none';
+  });
+})();
+
+// ── 10. Commission status tracker ─────────────────────────────────────────
+(function commissionTracker(){
+  // Add "Orders" tab to admin
+  var tabs = document.querySelector('.admin-tabs');
+  if (!tabs) return;
+  var tab = document.createElement('button');
+  tab.className='admin-tab'; tab.dataset.tab='orders'; tab.textContent='Orders';
+  tabs.appendChild(tab);
+
+  var panel = document.createElement('div');
+  panel.className='admin-section'; panel.id='atab-orders';
+  if (!data.orders) { data.orders=[]; }
+
+  function renderOrderForm(){
+    panel.innerHTML = '<div class="form-row">'
+      +'<div class="field"><label>Customer Name</label><input type="text" id="ord-name" placeholder="e.g. Sakura"></div>'
+      +'<div class="field"><label>Status</label>'
+      +'<select id="ord-status">'
+      +'<option value="pending">&#128336; Pending</option>'
+      +'<option value="inprogress">&#9998; In Progress</option>'
+      +'<option value="review">&#128065; In Review</option>'
+      +'<option value="done">&#10003; Done</option>'
+      +'</select></div>'
+      +'<div class="field full"><label>Notes</label><input type="text" id="ord-notes" placeholder="e.g. Neko base + Gothic Lolita"></div>'
+      +'</div>'
+      +'<button class="btn-add" id="btn-add-order">+ Add Order</button>'
+      +'<div class="mini-label">Active Orders</div>'
+      +'<div class="item-list" id="order-list"></div>';
+  }
+  renderOrderForm();
+
+  var statusColors = { pending:'#b8860b', inprogress:'#3a6bc4', review:'#8a4a9e', done:'#2d7a4f' };
+  var statusLabels = { pending:'\u29D6 Pending', inprogress:'\u270E In Progress', review:'\uD83D\uDC41 In Review', done:'\u2713 Done' };
+
+  function refreshOrderList(){
+    var list = document.getElementById('order-list');
+    if (!list) return;
+    if (!data.orders.length){ list.innerHTML='<p style="font-size:13px;color:var(--muted);">No orders yet.</p>'; return; }
+    list.innerHTML=data.orders.map(function(o,i){
+      return '<div class="list-row">'
+        +'<span class="row-name">'+o.name+'</span>'
+        +'<span style="font-size:11px;padding:2px 8px;border-radius:100px;background:'+(statusColors[o.status]||'#888')+';color:#fff;font-family:\'DM Mono\',monospace;">'+(statusLabels[o.status]||o.status)+'</span>'
+        +'<span class="row-sub" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+( o.notes||'')+'</span>'
+        +'<select class="sort-sel" data-oi="'+i+'" style="font-size:10px;padding:3px 6px;">'
+        +Object.keys(statusLabels).map(function(k){ return '<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+statusLabels[k]+'</option>'; }).join('')
+        +'</select>'
+        +'<button class="btn-del" data-oi="'+i+'">\u00d7</button>'
+        +'</div>';
+    }).join('');
+    list.querySelectorAll('select[data-oi]').forEach(function(sel){
+      sel.addEventListener('change', function(){
+        data.orders[parseInt(sel.dataset.oi)].status=sel.value;
+        save(); refreshOrderList(); showToast('Status updated');
+      });
+    });
+    list.querySelectorAll('.btn-del[data-oi]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        data.orders.splice(parseInt(btn.dataset.oi),1);
+        save(); refreshOrderList();
+      });
+    });
+  }
+
+  panel.addEventListener('click', function(e){
+    if (e.target.id==='btn-add-order'){
+      var name=document.getElementById('ord-name').value.trim();
+      var status=document.getElementById('ord-status').value;
+      var notes=document.getElementById('ord-notes').value.trim();
+      if(!name){ alert('Customer name required.'); return; }
+      data.orders.push({ id:uid(), name:name, status:status, notes:notes, created:new Date().toISOString().slice(0,10) });
+      save(); refreshOrderList();
+      document.getElementById('ord-name').value=''; document.getElementById('ord-notes').value='';
+      showToast('Order added!');
+    }
+  });
+
+  var adminPanel = document.getElementById('admin-panel');
+  if (adminPanel) {
+    var sectionsWrap = adminPanel.querySelector('.modal-body') || adminPanel;
+    adminPanel.appendChild(panel);
+  }
+
+  // Wire tab click
+  tab.addEventListener('click', function(){
+    document.querySelectorAll('.admin-tab').forEach(function(t){ t.classList.remove('active'); });
+    document.querySelectorAll('.admin-section').forEach(function(s){ s.classList.remove('active'); });
+    tab.classList.add('active');
+    panel.classList.add('active');
+    renderOrderForm();
+    refreshOrderList();
+  });
+
+  // Patch showAdminPanel to migrate orders
+  var origShow2 = window.showAdminPanel;
+  window.showAdminPanel = function(){
+    if (!data.orders) data.orders=[];
+    origShow2();
+  };
+
+  // Show order count badge on tab
+  function updateOrderBadge(){
+    var active=( data.orders||[]).filter(function(o){ return o.status!=='done'; }).length;
+    tab.textContent='Orders'+(active?' ('+active+')':'');
+  }
+  setInterval(updateOrderBadge, 3000);
+  updateOrderBadge();
+})();
+
+// ── 11. Color theme switcher ──────────────────────────────────────────────
+(function themeSwitcher(){
+  var themes = {
+    gold:  { '--gold':'#b8860b','--gold3':'#f0c84a' },
+    rose:  { '--gold':'#c0396b','--gold3':'#f472b6' },
+    sage:  { '--gold':'#4a7c5f','--gold3':'#86efac' },
+    ocean: { '--gold':'#2a6fad','--gold3':'#7dd3fc' },
+    lavender:{ '--gold':'#7c5cbf','--gold3':'#c4b5fd' },
+  };
+  var currentTheme = localStorage.getItem('avatarTheme')||'gold';
+
+  function applyTheme(name){
+    var t = themes[name]||themes.gold;
+    Object.keys(t).forEach(function(k){ document.documentElement.style.setProperty(k,t[k]); });
+    localStorage.setItem('avatarTheme', name);
+    currentTheme = name;
+  }
+  applyTheme(currentTheme);
+
+  // Add theme selector to settings tab
+  var settingsSection = document.getElementById('atab-settings');
+  if (!settingsSection) return;
+  var themeDiv = document.createElement('div');
+  themeDiv.innerHTML = '<div class="divider"></div>'
+    +'<div class="mini-label">Accent Color Theme</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;" id="theme-swatches"></div>';
+  settingsSection.appendChild(themeDiv);
+
+  var themeColors = { gold:'#b8860b', rose:'#c0396b', sage:'#4a7c5f', ocean:'#2a6fad', lavender:'#7c5cbf' };
+  var swatches = document.getElementById('theme-swatches');
+  Object.keys(themeColors).forEach(function(name){
+    var s = document.createElement('div');
+    s.style.cssText='width:28px;height:28px;border-radius:50%;background:'+themeColors[name]+';cursor:pointer;'
+      +'border:3px solid '+(currentTheme===name?'#fff':'transparent')+';transition:border .15s;';
+    s.title=name;
+    s.addEventListener('click', function(){
+      applyTheme(name);
+      document.querySelectorAll('#theme-swatches div').forEach(function(sw){ sw.style.border='3px solid transparent'; });
+      s.style.border='3px solid #fff';
+      showToast('Theme: '+name);
+    });
+    swatches.appendChild(s);
+  });
+})();
+
+// ── 12. Comparison mode — compare 2 items side by side ───────────────────
+(function compareMode(){
+  var comparing = [];
+  var compareBar = document.createElement('div');
+  compareBar.style.cssText='position:fixed;bottom:5rem;left:50%;transform:translateX(-50%);z-index:160;'
+    +'background:var(--paper);border:1px solid var(--border);border-radius:50px;padding:8px 16px;'
+    +'display:none;align-items:center;gap:12px;font-size:13px;box-shadow:0 4px 20px var(--shadow);white-space:nowrap;';
+  compareBar.innerHTML='<span id="cmp-label">Compare: 0 selected</span>'
+    +'<button id="cmp-go" style="padding:5px 14px;border:1px solid var(--gold);border-radius:100px;background:transparent;color:var(--gold);cursor:pointer;font-size:12px;">Compare</button>'
+    +'<button id="cmp-clear" style="padding:5px 10px;border:1px solid var(--border);border-radius:100px;background:transparent;color:var(--muted);cursor:pointer;font-size:12px;">&times;</button>';
+  document.body.appendChild(compareBar);
+
+  // Add "Compare" hint in filter bar
+  var filterBar = document.getElementById('filter-bar');
+
+  // Long-hold to add to compare (already handled detail modal for long press)
+  // Instead: double-click card = add to compare
+  var origWire = window.wireCardEvents;
+  window.wireCardEvents = function(container, step){
+    origWire(container, step);
+    container.querySelectorAll('.card').forEach(function(card){
+      card.addEventListener('dblclick', function(e){
+        e.preventDefault();
+        var id = card.dataset.itemId;
+        if (!id) return;
+        var idx = comparing.indexOf(id);
+        if (idx>=0) { comparing.splice(idx,1); card.style.outline=''; }
+        else if (comparing.length<2) { comparing.push(id); card.style.outline='2px solid var(--gold)'; }
+        else { showToast('Max 2 items to compare. Clear first.'); return; }
+        document.getElementById('cmp-label').textContent='Compare: '+comparing.length+' selected';
+        compareBar.style.display = comparing.length ? 'flex' : 'none';
+      });
+    });
+  };
+
+  document.getElementById('cmp-clear').addEventListener('click', function(){
+    comparing=[];
+    compareBar.style.display='none';
+    document.querySelectorAll('#cards-grid .card').forEach(function(c){ c.style.outline=''; });
+  });
+
+  document.getElementById('cmp-go').addEventListener('click', function(){
+    if (comparing.length<2){ showToast('Select 2 items to compare (double-click cards)'); return; }
+    var a=data.items.find(function(i){ return i.id===comparing[0]; });
+    var b=data.items.find(function(i){ return i.id===comparing[1]; });
+    if(!a||!b) return;
+    var overlay=document.createElement('div');
+    overlay.style.cssText='position:fixed;inset:0;z-index:400;background:rgba(10,10,12,.8);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);';
+    var modal=document.createElement('div');
+    modal.style.cssText='background:var(--paper);border-radius:14px;width:min(640px,95vw);max-height:88vh;overflow-y:auto;padding:2rem;position:relative;';
+    var priceA=effectivePrice(a), priceB=effectivePrice(b);
+    var cheaper=priceA<=priceB?'A':'B';
+    modal.innerHTML='<button style="position:absolute;top:12px;right:12px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);" id="cmp-modal-close">&times;</button>'
+      +'<h2 style="font-family:\'Cormorant Garamond\',serif;font-size:24px;font-weight:600;margin-bottom:1.5rem;">Item Comparison</h2>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">'
+      + [a,b].map(function(item, ci){
+          var label=ci===0?'A':'B';
+          var isCheaper=cheaper===label;
+          return '<div style="border:1px solid '+(isCheaper?'var(--gold)':'var(--border)')+';border-radius:10px;padding:1rem;">'
+            +'<div style="font-size:36px;text-align:center;margin-bottom:.5rem;">'+(item.emoji||'\u2726')+'</div>'
+            +'<div style="font-family:\'Cormorant Garamond\',serif;font-size:20px;font-weight:600;text-align:center;margin-bottom:.5rem;">'+item.name+'</div>'
+            +'<div style="font-family:\'DM Mono\',monospace;font-size:18px;color:var(--gold);text-align:center;margin-bottom:1rem;">'+data.currency+effectivePrice(item).toLocaleString()+'</div>'
+            +(isCheaper?'<div style="text-align:center;font-size:11px;background:var(--gold);color:var(--ink);border-radius:100px;padding:2px 10px;margin-bottom:.75rem;">Better value</div>':'')
+            +'<div style="font-size:13px;color:var(--muted);line-height:1.6;">'+(item.desc||'No description')+'</div>'
+            +((item.tags&&item.tags.length)?'<div style="margin-top:.75rem;display:flex;flex-wrap:wrap;gap:4px;">'+item.tags.map(function(t){return '<span style="font-size:10px;padding:2px 7px;border-radius:100px;background:var(--paper3);border:1px solid var(--border);color:var(--muted);">'+t+'</span>';}).join('')+'</div>':'')
+            +'</div>';
+        }).join('')
+      +'</div>';
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    modal.querySelector('#cmp-modal-close').addEventListener('click', function(){ document.body.removeChild(overlay); });
+    overlay.addEventListener('click', function(e){ if(e.target===overlay) document.body.removeChild(overlay); });
+  });
+})();
+
+// ── 13. Recently viewed items ─────────────────────────────────────────────
+(function recentlyViewed(){
+  var RECENT_KEY='avatarRecent';
+  var recentIds = JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');
+
+  var origOpen=window.openDetail;
+  window.openDetail=function(item,step,cardEl){
+    origOpen(item,step,cardEl);
+    var idx=recentIds.indexOf(item.id);
+    if(idx>=0) recentIds.splice(idx,1);
+    recentIds.unshift(item.id);
+    if(recentIds.length>6) recentIds.pop();
+    localStorage.setItem(RECENT_KEY,JSON.stringify(recentIds));
+    renderRecent();
+  };
+
+  // Add recently viewed section to home screen
+  var heroEl = document.querySelector('.hero');
+  if (!heroEl) return;
+  var recentSection=document.createElement('div');
+  recentSection.id='recent-section';
+  recentSection.style.cssText='max-width:960px;margin:0 auto;padding:0 2rem 3rem;display:none;';
+  recentSection.innerHTML='<h2 style="font-family:\'Cormorant Garamond\',serif;font-size:22px;font-weight:300;margin-bottom:1rem;">Recently <em style=\'font-style:italic;color:var(--gold);\'>viewed</em></h2>'
+    +'<div id="recent-scroll" style="display:flex;gap:10px;overflow-x:auto;padding-bottom:.5rem;scrollbar-width:thin;"></div>';
+  heroEl.parentNode.insertBefore(recentSection, heroEl.nextSibling);
+
+  function renderRecent(){
+    var section=document.getElementById('recent-section');
+    var scroll=document.getElementById('recent-scroll');
+    if(!section||!scroll) return;
+    var items=recentIds.map(function(id){ return data.items.find(function(i){ return i.id===id; }); }).filter(Boolean);
+    if(!items.length){ section.style.display='none'; return; }
+    section.style.display='block';
+    scroll.innerHTML=items.map(function(item){
+      return '<div class="card" style="min-width:140px;flex-shrink:0;cursor:pointer;" data-rid="'+item.id+'">'
+        +'<div class="card-placeholder" style="height:100px;font-size:30px;">'+(item.emoji||'\u2726')+'</div>'
+        +'<div class="card-body" style="padding:.6rem .75rem;">'
+        +'<div class="card-name" style="font-size:14px;">'+item.name+'</div>'
+        +'<div class="card-price">'+data.currency+effectivePrice(item).toLocaleString()+'</div>'
+        +'</div></div>';
+    }).join('');
+    scroll.querySelectorAll('.card[data-rid]').forEach(function(card){
+      card.addEventListener('click', function(){
+        var item=data.items.find(function(i){ return i.id===card.dataset.rid; });
+        if(item) openDetail(item,null,null);
+      });
+    });
+  }
+  renderRecent();
+})();
+
+console.log('%c✦ Avatar Studio loaded — '+(data.items.length)+' items, '+(data.steps.length)+' steps', 'color:#b8860b;font-size:14px;font-weight:bold;');
+</script>
